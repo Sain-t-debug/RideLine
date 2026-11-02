@@ -942,7 +942,7 @@ const styles = {
     backgroundColor: 'rgba(65, 67, 27, 0.85)',
     border: '1px solid rgba(174, 183, 132, 0.35)',
     padding: '6px 14px',
-    borderRadius: '20px',
+    borderRadius: '4px',
     marginBottom: '18px'
   },
   pulseDot: {
@@ -990,7 +990,7 @@ const styles = {
     maxWidth: '980px',
     backgroundColor: 'rgba(65, 67, 27, 0.95)',
     border: '2px solid var(--color-primary-light)',
-    borderRadius: '14px',
+    borderRadius: '6px',
     padding: '16px 24px',
     margin: '0 auto 28px auto',
     textAlign: 'left',
@@ -1006,7 +1006,7 @@ const styles = {
     maxWidth: '980px',
     background: 'linear-gradient(135deg, rgba(65, 67, 27, 0.9) 0%, rgba(30, 32, 12, 0.95) 100%)',
     border: '1px solid rgba(174, 183, 132, 0.4)',
-    borderRadius: '16px',
+    borderRadius: '6px',
     padding: '24px 28px',
     margin: '0 auto 28px auto',
     textAlign: 'left',
@@ -1065,7 +1065,7 @@ const styles = {
     gap: '12px',
     backgroundColor: 'rgba(28, 30, 11, 0.65)',
     border: '1px solid rgba(174, 183, 132, 0.2)',
-    borderRadius: '12px',
+    borderRadius: '4px',
     padding: '12px 16px',
     textAlign: 'left'
   },
@@ -1088,7 +1088,7 @@ const styles = {
     maxWidth: '1020px',
     backgroundColor: 'var(--color-surface)',
     border: '1px solid var(--color-border)',
-    borderRadius: '16px',
+    borderRadius: '6px',
     overflow: 'hidden',
     boxShadow: '0 16px 40px rgba(0, 0, 0, 0.45)',
     textAlign: 'left'
@@ -1124,7 +1124,7 @@ const styles = {
   corridorCard: {
     backgroundColor: 'rgba(28, 30, 11, 0.6)',
     border: '1px solid rgba(174, 183, 132, 0.25)',
-    borderRadius: '12px',
+    borderRadius: '6px',
     padding: '14px 16px',
     cursor: 'pointer',
     transition: 'all 0.2s ease',
@@ -1201,14 +1201,14 @@ const styles = {
     gap: '8px',
     backgroundColor: '#181a07',
     border: '1px solid rgba(174, 183, 132, 0.35)',
-    borderRadius: '10px',
+    borderRadius: '4px',
     padding: '8px 14px'
   },
   searchBtn: {
     minHeight: '44px',
     padding: '0 24px',
     fontWeight: 800,
-    borderRadius: '10px'
+    borderRadius: '4px'
   },
 
   /* ================= LIST & IMPROVED DEPARTURE CARDS ================= */
@@ -1233,7 +1233,7 @@ const styles = {
     border: '1px solid rgba(174, 183, 132, 0.3)',
     color: 'var(--color-primary-light)',
     padding: '4px 12px',
-    borderRadius: '20px',
+    borderRadius: '4px',
     fontSize: '0.75rem',
     fontWeight: 800,
     letterSpacing: '0.06em',
@@ -1252,7 +1252,7 @@ const styles = {
   },
   typeFilterBtn: {
     padding: '8px 16px',
-    borderRadius: '20px',
+    borderRadius: '4px',
     border: '1px solid var(--color-border-subtle)',
     backgroundColor: 'var(--color-surface)',
     color: 'var(--color-text)',
@@ -1280,7 +1280,7 @@ const styles = {
   improvedCard: {
     backgroundColor: 'var(--color-surface)',
     border: '1px solid rgba(174, 183, 132, 0.3)',
-    borderRadius: '16px',
+    borderRadius: '6px',
     padding: '22px',
     display: 'flex',
     flexDirection: 'column',
@@ -1303,7 +1303,7 @@ const styles = {
     fontSize: '0.72rem',
     fontWeight: 700,
     padding: '3px 8px',
-    borderRadius: '12px'
+    borderRadius: '4px'
   },
   plateBadge: {
     display: 'flex',
@@ -1323,7 +1323,7 @@ const styles = {
   timelineBox: {
     backgroundColor: 'rgba(28, 30, 11, 0.55)',
     border: '1px solid rgba(174, 183, 132, 0.2)',
-    borderRadius: '12px',
+    borderRadius: '4px',
     padding: '16px'
   },
   timelineRow: {
@@ -1532,7 +1532,7 @@ const styles = {
   comparisonCardWarning: {
     backgroundColor: 'rgba(40, 20, 20, 0.55)',
     border: '1px solid rgba(217, 105, 95, 0.4)',
-    borderRadius: '16px',
+    borderRadius: '6px',
     padding: '28px'
   },
   comparisonHeaderBad: {
@@ -1544,7 +1544,7 @@ const styles = {
   comparisonCardGood: {
     backgroundColor: 'rgba(30, 42, 20, 0.65)',
     border: '2px solid var(--color-primary-light)',
-    borderRadius: '16px',
+    borderRadius: '6px',
     padding: '28px',
     boxShadow: '0 8px 24px rgba(0,0,0,0.3)'
   },
@@ -1617,7 +1617,7 @@ const styles = {
     padding: '40px',
     backgroundColor: 'var(--color-surface)',
     border: '1px solid var(--color-border)',
-    borderRadius: '16px'
+    borderRadius: '6px'
   },
   spotlightContent: {
     maxWidth: '800px'
@@ -1650,7 +1650,7 @@ const styles = {
     padding: 0,
     overflow: 'hidden',
     border: '1px solid var(--color-border-subtle)',
-    borderRadius: '12px',
+    borderRadius: '6px',
     transition: 'border-color 0.25s ease, box-shadow 0.25s ease'
   },
   faqQuestionRow: {
@@ -1697,7 +1697,7 @@ const styles = {
   ctaCard: {
     background: 'linear-gradient(135deg, rgba(65, 67, 27, 0.95) 0%, rgba(28, 30, 11, 0.98) 100%)',
     border: '2px solid var(--color-primary-light)',
-    borderRadius: '16px',
+    borderRadius: '6px',
     padding: '48px 32px',
     textAlign: 'center',
     boxShadow: '0 16px 40px rgba(0, 0, 0, 0.45)'

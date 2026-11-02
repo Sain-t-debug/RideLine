@@ -436,7 +436,7 @@ const styles = {
   },
   welcomeBanner: {
     background: 'linear-gradient(135deg, rgba(65, 67, 27, 0.95) 0%, rgba(35, 37, 15, 0.98) 100%)',
-    borderRadius: '16px',
+    borderRadius: '6px',
     padding: '36px 32px',
     color: 'var(--color-surface-soft)',
     border: '1px solid var(--color-primary-light)',
@@ -459,7 +459,7 @@ const styles = {
     border: '1px solid rgba(174, 183, 132, 0.4)',
     color: 'var(--color-primary-light)',
     padding: '6px 14px',
-    borderRadius: '20px',
+    borderRadius: '4px',
     fontSize: '0.75rem',
     fontWeight: 700,
     letterSpacing: '0.06em',
@@ -526,7 +526,7 @@ const styles = {
     backgroundColor: 'rgba(65, 67, 27, 0.08)',
     width: '52px',
     height: '52px',
-    borderRadius: '12px',
+    borderRadius: '4px',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center'
@@ -547,7 +547,7 @@ const styles = {
   spotlightCard: {
     backgroundColor: 'var(--color-surface)',
     border: '2px solid var(--color-primary)',
-    borderRadius: '16px',
+    borderRadius: '6px',
     padding: '28px',
     boxShadow: '0 8px 24px rgba(65, 67, 27, 0.12)'
   },
@@ -578,7 +578,7 @@ const styles = {
   refBadge: {
     backgroundColor: 'rgba(65, 67, 27, 0.08)',
     padding: '6px 14px',
-    borderRadius: '8px',
+    borderRadius: '4px',
     fontSize: '0.85rem',
     color: 'var(--color-primary)'
   },
@@ -595,7 +595,7 @@ const styles = {
     gap: '16px',
     backgroundColor: 'rgba(174, 183, 132, 0.12)',
     padding: '20px 24px',
-    borderRadius: '12px'
+    borderRadius: '4px'
   },
   cityBlock: {
     display: 'flex',
@@ -682,7 +682,7 @@ const styles = {
   },
   corridorButton: {
     padding: '8px 16px',
-    borderRadius: '20px',
+    borderRadius: '4px',
     border: '1px solid var(--color-border-subtle)',
     backgroundColor: 'var(--color-surface)',
     color: 'var(--color-text)',
@@ -777,7 +777,7 @@ const styles = {
   guidelinesCard: {
     backgroundColor: 'var(--color-surface)',
     border: '1px solid var(--color-border-subtle)',
-    borderRadius: '16px',
+    borderRadius: '6px',
     padding: '28px',
     marginTop: '10px'
   },

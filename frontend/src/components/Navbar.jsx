@@ -2,7 +2,7 @@
  * Navigation Bar Component
  * Displays Rideline branding text logo and role-aware navigation links
  * using the olive, sage, and linen design system.
- * Includes a hamburger menu for mobile (Sign Up, Browse Trips, Sign In).
+ * Includes a hamburger menu placed directly beside Rideline with space.
  */
 
 import React, { useState } from 'react';
@@ -25,11 +25,26 @@ const Navbar = () => {
   return (
     <nav className="navbar" style={styles.nav}>
       <div className="navbar-container" style={styles.container}>
-        {/* Logo */}
-        <Link to="/" className="navbar-logo-link" style={styles.logoLink} onClick={closeMenu}>
-          <div style={styles.logoIcon}>RL</div>
-          <span style={styles.logoText}>Rideline</span>
-        </Link>
+        {/* Brand Group: Logo + Hamburger Menu beside it with space */}
+        <div className="navbar-brand-group" style={styles.brandGroup}>
+          <Link to="/" className="navbar-logo-link" style={styles.logoLink} onClick={closeMenu}>
+            <div style={styles.logoIcon}>RL</div>
+            <span style={styles.logoText}>Rideline</span>
+          </Link>
+
+          {/* Hamburger Button placed beside Rideline with space */}
+          <button
+            className="navbar-hamburger"
+            style={styles.hamburgerBtn}
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={menuOpen}
+          >
+            <span style={styles.hamburgerBar(menuOpen, 0)}></span>
+            <span style={styles.hamburgerBar(menuOpen, 1)}></span>
+            <span style={styles.hamburgerBar(menuOpen, 2)}></span>
+          </button>
+        </div>
 
         {/* Desktop Nav Links (hidden on mobile) */}
         <div className="navbar-desktop-links" style={styles.desktopLinks}>
@@ -77,19 +92,6 @@ const Navbar = () => {
             </div>
           )}
         </div>
-
-        {/* Hamburger Button (visible on mobile only) */}
-        <button
-          className="navbar-hamburger"
-          style={styles.hamburgerBtn}
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-          aria-expanded={menuOpen}
-        >
-          <span style={styles.hamburgerBar(menuOpen, 0)}></span>
-          <span style={styles.hamburgerBar(menuOpen, 1)}></span>
-          <span style={styles.hamburgerBar(menuOpen, 2)}></span>
-        </button>
       </div>
 
       {/* Mobile Drawer */}
@@ -171,6 +173,11 @@ const styles = {
     justifyContent: 'space-between',
     gap: '12px'
   },
+  brandGroup: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '16px' // Clean space between Rideline and Hamburger menu!
+  },
   logoLink: {
     display: 'flex',
     alignItems: 'center',
@@ -180,7 +187,7 @@ const styles = {
   logoIcon: {
     width: '34px',
     height: '34px',
-    borderRadius: '6px',
+    borderRadius: '4px',
     backgroundColor: 'var(--color-primary)',
     color: 'var(--color-text-on-primary)',
     display: 'flex',
@@ -207,7 +214,7 @@ const styles = {
     fontSize: '0.925rem',
     fontWeight: '600',
     padding: '6px 12px',
-    borderRadius: '6px',
+    borderRadius: '4px',
     transition: 'color 0.2s ease, background-color 0.2s ease'
   },
   userSection: {
@@ -226,27 +233,27 @@ const styles = {
     display: 'flex',
     gap: '10px'
   },
-  /* Hamburger button — shown only on mobile via CSS */
+  /* Hamburger button — positioned beside Rideline */
   hamburgerBtn: {
-    display: 'none',  /* CSS overrides this to flex on mobile */
+    display: 'none',  /* CSS media query enables on mobile */
     flexDirection: 'column',
     justifyContent: 'center',
     alignItems: 'center',
     gap: '5px',
-    width: '44px',
-    height: '44px',
-    background: 'transparent',
+    width: '42px',
+    height: '42px',
+    background: 'rgba(174, 183, 132, 0.1)',
     border: '1px solid var(--color-border-subtle)',
-    borderRadius: '6px',
+    borderRadius: '4px',
     cursor: 'pointer',
     padding: '8px'
   },
   hamburgerBar: (open, index) => ({
     display: 'block',
-    width: '22px',
+    width: '20px',
     height: '2px',
     backgroundColor: 'var(--color-primary)',
-    borderRadius: '2px',
+    borderRadius: '1px',
     transition: 'transform 0.25s ease, opacity 0.25s ease',
     transformOrigin: 'center',
     transform:
@@ -270,7 +277,7 @@ const styles = {
     fontSize: '1rem',
     fontWeight: '600',
     padding: '12px 14px',
-    borderRadius: '6px',
+    borderRadius: '4px',
     textDecoration: 'none',
     display: 'flex',
     alignItems: 'center',
@@ -293,11 +300,12 @@ const styles = {
   },
   drawerAuthBtn: {
     width: '100%',
-    minHeight: '48px',
+    minHeight: '46px',
     justifyContent: 'center',
     textAlign: 'center',
-    fontSize: '1rem',
+    fontSize: '0.95rem',
     fontWeight: '700',
+    borderRadius: '4px',
     marginTop: '4px'
   }
 };
