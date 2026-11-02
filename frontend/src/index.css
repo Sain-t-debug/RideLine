@@ -1511,6 +1511,45 @@ tbody tr:hover {
 /* ==========================================================================
    CASCADE BREAKPOINTS: MOBILE PHONES & PHABLETS (481px - 768px)
    ========================================================================== */
+/* ==========================================================================
+   HAMBURGER MENU — show on mobile, hide desktop nav links
+   ========================================================================== */
+.navbar-hamburger {
+  display: none !important; /* hidden by default on desktop */
+}
+
+/* Short mobile text: hide on desktop, show on mobile */
+.mobile-text {
+  display: none;
+}
+.desktop-text {
+  display: inline;
+}
+
+/* ==========================================================================
+   CASCADE BREAKPOINTS: MOBILE PHONES & PHABLETS (481px - 768px)
+   ========================================================================== */
+@media (max-width: 768px) {
+  /* Show hamburger, hide desktop nav */
+  .navbar-hamburger {
+    display: flex !important;
+  }
+  .navbar-desktop-links {
+    display: none !important;
+  }
+  .navbar-mobile-drawer .drawerLink:hover {
+    background-color: var(--color-surface-elevated);
+  }
+  /* Short mobile text */
+  .mobile-text {
+    display: inline;
+  }
+  .desktop-text {
+    display: none;
+  }
+}
+
+/* Kept below to avoid duplicating the old block marker — actual rules follow */
 @media (max-width: 768px) {
   /* Admin Console mobile horizontal swipeable menu */
   .admin-container {
@@ -1703,6 +1742,82 @@ tbody tr:hover {
   .comparison-grid {
     grid-template-columns: 1fr !important;
     gap: 16px !important;
+  }
+
+  /* ── Reduce border-radius system-wide on mobile ── */
+  :root {
+    --radius-card: 8px;
+    --radius-input: 6px;
+    --radius-badge: 4px;
+  }
+  .card,
+  .departure-pass-card,
+  .corridor-tile-card,
+  .dispatch-command-deck,
+  .standout-welcome-card,
+  .customer-welcome-banner,
+  .customer-stat-card,
+  .customer-spotlight-card,
+  .faq-card,
+  .step-card,
+  .comparison-card,
+  .modal-card,
+  .driver-cockpit-control-card,
+  .timeline-box {
+    border-radius: 8px !important;
+  }
+  .btn,
+  .fleet-selector-pill,
+  .badge,
+  .deck-chip,
+  .perkChip,
+  .deck-input-block,
+  .deck-input,
+  .deck-submit-btn {
+    border-radius: 6px !important;
+  }
+
+  /* ── Compact cards: reduce vertical padding / gap ── */
+  .departure-pass-card {
+    padding: 14px 13px !important;
+    gap: 10px !important;
+  }
+  .card-footer {
+    padding-top: 8px !important;
+  }
+  .card {
+    padding: 14px 14px !important;
+  }
+  .step-card,
+  .comparison-card {
+    padding: 16px 14px !important;
+  }
+  .timeline-box {
+    padding: 10px 10px !important;
+  }
+  .perks-row {
+    gap: 4px !important;
+    flex-wrap: wrap !important;
+  }
+  .capacity-wrapper {
+    padding: 0 !important;
+  }
+  /* Compact hero section */
+  .hero-section {
+    padding: 20px 16px 16px 16px !important;
+  }
+  .hero-announcement-pill {
+    margin-bottom: 10px !important;
+  }
+  .hero-title {
+    margin-bottom: 8px !important;
+  }
+  .hero-subtitle {
+    margin-bottom: 16px !important;
+  }
+  /* Compact metric strip */
+  .metric-strip > div {
+    padding: 10px 12px !important;
   }
 }
 
@@ -2011,6 +2126,27 @@ tbody tr:hover {
   .modal-card {
     padding: 14px 12px !important;
     max-height: 94vh !important;
+  }
+
+  /* ── Further border-radius reduction on compact phones ── */
+  .card,
+  .departure-pass-card,
+  .corridor-tile-card,
+  .dispatch-command-deck,
+  .customer-welcome-banner,
+  .customer-stat-card,
+  .customer-spotlight-card,
+  .faq-card,
+  .timeline-box,
+  .modal-card {
+    border-radius: 6px !important;
+  }
+  .btn,
+  .badge,
+  .perkChip,
+  .deck-chip,
+  .fleet-selector-pill {
+    border-radius: 4px !important;
   }
 }
 

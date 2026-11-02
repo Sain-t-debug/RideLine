@@ -193,7 +193,10 @@ const Home = () => {
           {/* Status Live Indicator Pill */}
           <div className="hero-announcement-pill" style={styles.announcementPill}>
             <span className="live-status-beacon" style={styles.pulseDot}></span>
-            <span style={styles.announcementText}>SOUTH WEST NIGERIA INTERCITY TRANSIT & HAULAGE RADAR</span>
+            <span style={styles.announcementText}>
+              <span className="desktop-text">SOUTH WEST NIGERIA INTERCITY TRANSIT &amp; HAULAGE RADAR</span>
+              <span className="mobile-text">SW NIGERIA TRANSIT RADAR</span>
+            </span>
           </div>
 
           <h1 className="hero-title" style={styles.heroTitle}>
@@ -201,7 +204,8 @@ const Home = () => {
           </h1>
 
           <p className="hero-subtitle" style={styles.heroSubtitle}>
-            Intercity passenger travel and heavy freight haulage, engineered for South West Nigeria. Direct routes connecting <strong>Lagos, Ibadan, Abeokuta, Akure, and Osogbo</strong> with live 5-second GPS telemetry and 100% Cash-on-Boarding.
+            <span className="desktop-text">Intercity passenger travel and heavy freight haulage, engineered for South West Nigeria. Direct routes connecting <strong>Lagos, Ibadan, Abeokuta, Akure, and Osogbo</strong> with live 5-second GPS telemetry and 100% Cash-on-Boarding.</span>
+            <span className="mobile-text">SW Nigeria transit &amp; freight. <strong>Lagos · Ibadan · Abeokuta · Akure · Osogbo.</strong> 5s GPS. Cash-on-Boarding.</span>
           </p>
 
           {/* DYNAMIC WELCOME BANNER (GUEST ONBOARDING VS LOGGED-IN CUSTOMER) */}
@@ -212,7 +216,8 @@ const Home = () => {
                 <div>
                   <div style={{ fontWeight: 800, color: '#FFFFFF' }}>Welcome back, {user.name}!</div>
                   <div style={{ fontSize: '0.85rem', color: 'var(--color-primary-light)' }}>
-                    Your passenger portal is ready. View active boarding passes and live vehicle telemetry.
+                    <span className="desktop-text">Your passenger portal is ready. View active boarding passes and live vehicle telemetry.</span>
+                    <span className="mobile-text">Your portal is ready. View boarding passes &amp; live GPS.</span>
                   </div>
                 </div>
               </div>
@@ -226,7 +231,8 @@ const Home = () => {
                 <div style={styles.welcomeTag}>✨ NEW VISITOR WELCOME</div>
                 <h3 style={styles.welcomeHeading}>No Cards. No Online Banking Hassles. Just Fast Transit.</h3>
                 <p style={styles.welcomeText}>
-                  Reserve your bus seat or cargo bay for free in 60 seconds. Receive your <code>RL-XXXXXX</code> pass and simply pay cash directly to the driver upon boarding.
+                  <span className="desktop-text">Reserve your bus seat or cargo bay for free in 60 seconds. Receive your <code>RL-XXXXXX</code> pass and simply pay cash directly to the driver upon boarding.</span>
+                  <span className="mobile-text">Reserve in 60 sec. Get your <code>RL-XXXXXX</code> pass. Pay cash to driver on boarding.</span>
                 </p>
               </div>
 
@@ -431,7 +437,8 @@ const Home = () => {
               {activeCorridor ? `Scheduled Departures for ${activeCorridor}` : 'Available Scheduled Departures'}
             </h2>
             <p className="text-muted" style={{ margin: '6px 0 0 0', fontSize: '0.95rem' }}>
-              Showing {filteredJourneys.length} live runs across Lagos, Oyo, Ogun, Osun, and Ondo states
+              <span className="desktop-text">Showing {filteredJourneys.length} live runs across Lagos, Oyo, Ogun, Osun, and Ondo states</span>
+              <span className="mobile-text">{filteredJourneys.length} live runs — SW Nigeria</span>
             </p>
           </div>
 
@@ -486,8 +493,9 @@ const Home = () => {
           <div className="card" style={styles.emptyCard}>
             <div style={{ fontSize: '3rem', marginBottom: '12px' }}>🛰️</div>
             <h3>No Scheduled Runs Found</h3>
-            <p className="text-muted" style={{ maxWidth: '480px', margin: '0 auto 20px auto' }}>
-              We couldn't find any trips for this corridor or date. Try selecting another route or clearing your search filters.
+          <p className="text-muted" style={{ maxWidth: '480px', margin: '0 auto 20px auto' }}>
+              <span className="desktop-text">We couldn't find any trips for this corridor or date. Try selecting another route or clearing your search filters.</span>
+              <span className="mobile-text">No trips found. Try another route or clear filters.</span>
             </p>
             <button onClick={handleReset} className="btn btn-primary" style={{ display: 'inline-flex' }}>
               Show All Available Journeys
@@ -679,7 +687,8 @@ const Home = () => {
           </div>
           <h2 style={styles.sectionHeading}>Why Choose Rideline Over Traditional Motor Parks?</h2>
           <p className="text-muted" style={styles.sectionSubText}>
-            We've eliminated tout harassment, endless waiting for vehicles to fill up, and cash disputes.
+            <span className="desktop-text">We've eliminated tout harassment, endless waiting for vehicles to fill up, and cash disputes.</span>
+            <span className="mobile-text">No touts. No waiting. Fixed fares.</span>
           </p>
         </div>
 
@@ -716,7 +725,8 @@ const Home = () => {
           </div>
           <h2 style={styles.sectionHeading}>How Rideline Works</h2>
           <p className="text-muted" style={styles.sectionSubText}>
-            Zero debit cards or banking tokens needed. Reserve in 60 seconds and pay cash at the vehicle door.
+            <span className="desktop-text">Zero debit cards or banking tokens needed. Reserve in 60 seconds and pay cash at the vehicle door.</span>
+            <span className="mobile-text">No card needed. Reserve in 60s. Pay cash at the door.</span>
           </p>
         </div>
 
@@ -726,7 +736,8 @@ const Home = () => {
             <div style={styles.stepIcon}>🔍</div>
             <h3 style={styles.stepTitle}>Select Your Route</h3>
             <p className="text-muted" style={styles.stepDesc}>
-              Pick your origin and destination across Lagos, Ibadan, Abeokuta, Akure, or Osogbo. Choose passenger seats or freight cargo space.
+              <span className="desktop-text">Pick your origin and destination across Lagos, Ibadan, Abeokuta, Akure, or Osogbo. Choose passenger seats or freight cargo space.</span>
+              <span className="mobile-text">Pick origin &amp; destination. Passenger or freight.</span>
             </p>
           </div>
 
@@ -735,7 +746,8 @@ const Home = () => {
             <div style={styles.stepIcon}>🎟️</div>
             <h3 style={styles.stepTitle}>Get Instant Boarding Pass</h3>
             <p className="text-muted" style={styles.stepDesc}>
-              Receive your <code>RL-XXXXXX</code> cryptographic confirmation. No payment needed now — pay exact cash in Naira to the driver upon boarding.
+              <span className="desktop-text">Receive your <code>RL-XXXXXX</code> cryptographic confirmation. No payment needed now — pay exact cash in Naira to the driver upon boarding.</span>
+              <span className="mobile-text">Get your <code>RL-XXXXXX</code> pass. Pay cash in Naira on boarding.</span>
             </p>
           </div>
 
@@ -744,7 +756,8 @@ const Home = () => {
             <div style={styles.stepIcon}>📡</div>
             <h3 style={styles.stepTitle}>Track Live & Ride</h3>
             <p className="text-muted" style={styles.stepDesc}>
-              Watch your vehicle broadcast GPS telemetry every 5 seconds on the live map. Board peacefully and arrive safely at your destination.
+              <span className="desktop-text">Watch your vehicle broadcast GPS telemetry every 5 seconds on the live map. Board peacefully and arrive safely at your destination.</span>
+              <span className="mobile-text">Watch live GPS every 5s. Board &amp; arrive safely.</span>
             </p>
           </div>
         </div>
@@ -761,7 +774,8 @@ const Home = () => {
               Live OpenStreetMap GPS Tracking
             </h2>
             <p style={{ color: 'var(--color-text)', marginBottom: '24px', lineHeight: 1.65 }}>
-              Every active bus and freight truck broadcasts precise satellite coordinates directly to our telemetry engine every 5 seconds. View vehicle speed, route checkpoints, and estimated time of arrival with zero page refreshes.
+              <span className="desktop-text">Every active bus and freight truck broadcasts precise satellite coordinates directly to our telemetry engine every 5 seconds. View vehicle speed, route checkpoints, and estimated time of arrival with zero page refreshes.</span>
+              <span className="mobile-text">Every vehicle sends GPS coordinates every 5 seconds. View speed, checkpoints, and ETA — no page reloads.</span>
             </p>
 
             <div style={styles.spotlightFeatures}>
@@ -884,7 +898,8 @@ const Home = () => {
         <div style={styles.ctaCard}>
           <h2 style={styles.ctaTitle}>Ready for Seamless South West Travel?</h2>
           <p style={styles.ctaSubtitle}>
-            Join thousands of daily commuters and freight shippers. Zero card risk, guaranteed departures, and live GPS tracking.
+            <span className="desktop-text">Join thousands of daily commuters and freight shippers. Zero card risk, guaranteed departures, and live GPS tracking.</span>
+            <span className="mobile-text">Zero card risk. Guaranteed departures. Live GPS.</span>
           </p>
           <div style={styles.ctaButtons}>
             <Link to="/register" className="btn btn-primary" style={{ padding: '14px 32px', fontSize: '1.05rem', fontWeight: 800 }}>
