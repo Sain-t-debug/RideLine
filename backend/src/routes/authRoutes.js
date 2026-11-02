@@ -13,8 +13,6 @@ const { handleValidationErrors } = require('../middleware/validator');
 
 const router = express.Router();
 
-const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]).{8,}$/;
-
 // Validation rules for customer registration
 const registerValidation = [
   body('name')
@@ -37,10 +35,8 @@ const registerValidation = [
     .isLength({ max: 30 })
     .withMessage('Phone number cannot exceed 30 characters.'),
   body('password')
-    .isLength({ min: 8 })
-    .withMessage('Password must be at least 8 characters long.')
-    .matches(passwordRegex)
-    .withMessage('Password must contain at least one uppercase letter, one lowercase letter, one number, and one symbol.')
+    .isLength({ min: 6 })
+    .withMessage('Password must be at least 6 characters long.')
 ];
 
 // Validation rules for login

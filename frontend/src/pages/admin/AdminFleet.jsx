@@ -265,7 +265,8 @@ const AdminFleet = () => {
                 <input
                   type="password"
                   required
-                  placeholder="Min 8 chars (upper, lower, num, symbol)"
+                  placeholder="Min. 6 characters"
+                  minLength={6}
                   value={driverForm.password}
                   onChange={(e) => setDriverForm({ ...driverForm, password: e.target.value })}
                 />

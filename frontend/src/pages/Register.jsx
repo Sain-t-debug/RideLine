@@ -33,12 +33,8 @@ const Register = () => {
       return setErrorMsg('Passwords do not match.');
     }
 
-    // Password validation: min 8, uppercase, lowercase, number, symbol
-    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]).{8,}$/;
-    if (!passwordRegex.test(formData.password)) {
-      return setErrorMsg(
-        'Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one symbol.'
-      );
+    if (formData.password.length < 6) {
+      return setErrorMsg('Password must be at least 6 characters long.');
     }
 
     setSubmitting(true);
@@ -114,7 +110,8 @@ const Register = () => {
               name="password"
               value={formData.password}
               onChange={handleChange}
-              placeholder="Min. 8 chars (A-Z, a-z, 0-9, symbol)"
+              placeholder="Min. 6 characters"
+              minLength={6}
               required
             />
           </div>

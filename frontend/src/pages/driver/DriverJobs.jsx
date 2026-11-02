@@ -13,12 +13,16 @@ const DriverJobs = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [processingId, setProcessingId] = useState(null);
+  const [statusFilter, setStatusFilter] = useState('all');
 
   const fetchJobs = async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await api.get('/driver/journeys');
+      const params = {};
+      if (statusFilter !== 'all') params.status = statusFilter;
+
+      const res = await api.get('/driver/journeys', { params });
       if (res.data?.success) {
         setJobs(res.data.data || []);
       }
@@ -31,7 +35,7 @@ const DriverJobs = () => {
 
   useEffect(() => {
     fetchJobs();
-  }, []);
+  }, [statusFilter]);
 
   const handleAcceptJob = async (journeyId) => {
     setProcessingId(journeyId);
@@ -52,8 +56,39 @@ const DriverJobs = () => {
   return (
     <div className="driver-jobs-container" style={styles.container}>
       <div style={styles.header}>
-        <h1>Driver Dashboard</h1>
-        <p className="text-muted">Assigned transport shifts and driving routes</p>
+        <div>
+          <h1>Driver Dashboard</h1>
+          <p className="text-muted">Assigned transport shifts and driving routes</p>
+        </div>
+        <button onClick={fetchJobs} className="btn btn-secondary btn-sm">
+          🔄 Refresh
+        </button>
+      </div>
+
+      {/* Driver Job Status Query Filter */}
+      <div style={styles.filterBar}>
+        {[
+          { id: 'all', label: 'All Shifts' },
+          { id: 'active', label: '⚡ Active & Ready' },
+          { id: 'in_transit', label: '📍 In Transit' },
+          { id: 'scheduled', label: '🕒 Scheduled' },
+          { id: 'completed', label: '🏁 Completed' }
+        ].map((tab) => (
+          <button
+            key={tab.id}
+            onClick={() => setStatusFilter(tab.id)}
+            className={`btn btn-sm ${statusFilter === tab.id ? 'btn-primary' : 'btn-secondary'}`}
+            style={{
+              borderRadius: '20px',
+              padding: '6px 14px',
+              fontSize: '0.82rem',
+              whiteSpace: 'nowrap',
+              fontWeight: statusFilter === tab.id ? '700' : '500'
+            }}
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
 
       {loading && (
@@ -159,6 +194,19 @@ const styles = {
     width: '100%'
   },
   header: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: '16px',
+    flexWrap: 'wrap',
+    gap: '12px'
+  },
+  filterBar: {
+    display: 'flex',
+    gap: '8px',
+    overflowX: 'auto',
+    WebkitOverflowScrolling: 'touch',
+    paddingBottom: '4px',
     marginBottom: '20px'
   },
   jobsList: {

@@ -525,12 +525,40 @@ const Home = () => {
                     <span
                       style={{
                         ...styles.liveStatusPill,
-                        backgroundColor: journey.status === 'in_transit' ? 'rgba(74, 222, 128, 0.15)' : 'rgba(174, 183, 132, 0.15)',
-                        color: journey.status === 'in_transit' ? '#4ade80' : 'var(--color-primary-light)',
-                        border: `1px solid ${journey.status === 'in_transit' ? '#4ade80' : 'rgba(174, 183, 132, 0.3)'}`
+                        backgroundColor:
+                          journey.status === 'in_transit'
+                            ? 'rgba(74, 222, 128, 0.15)'
+                            : journey.status === 'completed'
+                            ? 'rgba(156, 163, 175, 0.15)'
+                            : journey.status === 'cancelled'
+                            ? 'rgba(239, 68, 68, 0.15)'
+                            : 'rgba(174, 183, 132, 0.15)',
+                        color:
+                          journey.status === 'in_transit'
+                            ? '#4ade80'
+                            : journey.status === 'completed'
+                            ? '#9ca3af'
+                            : journey.status === 'cancelled'
+                            ? '#ef4444'
+                            : 'var(--color-primary-light)',
+                        border: `1px solid ${
+                          journey.status === 'in_transit'
+                            ? '#4ade80'
+                            : journey.status === 'completed'
+                            ? '#9ca3af'
+                            : journey.status === 'cancelled'
+                            ? '#ef4444'
+                            : 'rgba(174, 183, 132, 0.3)'
+                        }`
                       }}
                     >
-                      {journey.status === 'in_transit' ? '● Live En Route (5s GPS)' : '⏱️ Scheduled Departure'}
+                      {journey.status === 'in_transit'
+                        ? '● Live En Route (5s GPS)'
+                        : journey.status === 'completed'
+                        ? '✓ Arrived & Completed'
+                        : journey.status === 'cancelled'
+                        ? '✕ Cancelled'
+                        : '⏱️ Scheduled Departure'}
                     </span>
                   </div>
 
@@ -655,10 +683,25 @@ const Home = () => {
                   <div className="card-action-buttons" style={styles.cardActionButtons}>
                     <Link
                       to={`/journeys/${journey._id}`}
-                      className={`btn ${isSoldOut ? 'btn-secondary' : 'btn-primary'}`}
+                      className={`btn ${
+                        journey.status === 'in_transit' ||
+                        journey.status === 'completed' ||
+                        journey.status === 'cancelled' ||
+                        isSoldOut
+                          ? 'btn-secondary'
+                          : 'btn-primary'
+                      }`}
                       style={styles.bookBtn}
                     >
-                      {isSoldOut ? 'View Details' : 'Reserve & Ride →'}
+                      {journey.status === 'in_transit'
+                        ? 'In Transit • Details'
+                        : journey.status === 'completed'
+                        ? 'Completed'
+                        : journey.status === 'cancelled'
+                        ? 'Cancelled'
+                        : isSoldOut
+                        ? 'Sold Out'
+                        : 'Reserve & Ride →'}
                     </Link>
 
                     {journey.status === 'in_transit' && (

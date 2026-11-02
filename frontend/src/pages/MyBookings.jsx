@@ -13,12 +13,16 @@ const MyBookings = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [cancellingId, setCancellingId] = useState(null);
+  const [statusFilter, setStatusFilter] = useState('all');
 
   const fetchBookings = async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await api.get('/bookings/mine');
+      const params = {};
+      if (statusFilter !== 'all') params.status = statusFilter;
+
+      const res = await api.get('/bookings/mine', { params });
       if (res.data?.success) {
         setBookings(res.data.data || []);
       }
@@ -31,7 +35,7 @@ const MyBookings = () => {
 
   useEffect(() => {
     fetchBookings();
-  }, []);
+  }, [statusFilter]);
 
   const handleCancel = async (bookingId) => {
     if (!window.confirm('Are you sure you want to cancel this booking?')) {
@@ -86,9 +90,39 @@ const MyBookings = () => {
           <h1>My Bookings</h1>
           <p className="text-muted">Track your journeys and manage ticket reservations</p>
         </div>
-        <Link to="/" className="btn btn-primary btn-sm">
-          Book New Trip
-        </Link>
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          <button onClick={fetchBookings} className="btn btn-secondary btn-sm">
+            🔄 Refresh
+          </button>
+          <Link to="/" className="btn btn-primary btn-sm">
+            Book New Trip
+          </Link>
+        </div>
+      </div>
+
+      {/* Customer Status Query Filters */}
+      <div style={styles.filterBar}>
+        {[
+          { id: 'all', label: 'All Bookings' },
+          { id: 'active', label: '🎟️ Active & Upcoming' },
+          { id: 'completed', label: '🏁 Completed' },
+          { id: 'cancelled', label: '✕ Cancelled' }
+        ].map((tab) => (
+          <button
+            key={tab.id}
+            onClick={() => setStatusFilter(tab.id)}
+            className={`btn btn-sm ${statusFilter === tab.id ? 'btn-primary' : 'btn-secondary'}`}
+            style={{
+              borderRadius: '20px',
+              padding: '6px 14px',
+              fontSize: '0.82rem',
+              whiteSpace: 'nowrap',
+              fontWeight: statusFilter === tab.id ? '700' : '500'
+            }}
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
 
       {loading && (
@@ -222,9 +256,17 @@ const styles = {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: '26px',
+    marginBottom: '20px',
     flexWrap: 'wrap',
     gap: '12px'
+  },
+  filterBar: {
+    display: 'flex',
+    gap: '8px',
+    overflowX: 'auto',
+    WebkitOverflowScrolling: 'touch',
+    paddingBottom: '4px',
+    marginBottom: '24px'
   },
   grid: {
     display: 'flex',

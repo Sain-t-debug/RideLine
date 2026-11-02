@@ -12,11 +12,17 @@ const AdminBookings = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [actionId, setActionId] = useState(null);
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
 
   const fetchBookings = async () => {
     setLoading(true);
     try {
-      const res = await api.get('/bookings');
+      const params = {};
+      if (statusFilter !== 'all') params.status = statusFilter;
+      if (searchQuery.trim()) params.search = searchQuery.trim();
+
+      const res = await api.get('/bookings', { params });
       if (res.data?.success) {
         setBookings(res.data.data);
       }
@@ -28,8 +34,11 @@ const AdminBookings = () => {
   };
 
   useEffect(() => {
-    fetchBookings();
-  }, []);
+    const timer = setTimeout(() => {
+      fetchBookings();
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [statusFilter, searchQuery]);
 
   const handleConfirm = async (id) => {
     setActionId(id);
@@ -90,6 +99,53 @@ const AdminBookings = () => {
         <button onClick={fetchBookings} className="btn btn-secondary btn-sm">
           🔄 Refresh
         </button>
+      </div>
+
+      {/* Query Filters: Status & Search */}
+      <div style={styles.filterRow}>
+        <div style={styles.searchBox}>
+          <input
+            type="text"
+            placeholder="🔍 Search reference, customer name, email, or phone..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            style={styles.searchInput}
+          />
+          {searchQuery && (
+            <button
+              onClick={() => setSearchQuery('')}
+              style={styles.clearSearchBtn}
+              aria-label="Clear search"
+            >
+              ✕
+            </button>
+          )}
+        </div>
+
+        <div style={styles.filterChips}>
+          {[
+            { id: 'all', label: 'All Bookings' },
+            { id: 'requested', label: '⏳ Pending' },
+            { id: 'confirmed', label: '✓ Confirmed' },
+            { id: 'completed', label: '🏁 Completed' },
+            { id: 'cancelled', label: '✕ Cancelled' }
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setStatusFilter(tab.id)}
+              className={`btn btn-sm ${statusFilter === tab.id ? 'btn-primary' : 'btn-secondary'}`}
+              style={{
+                borderRadius: '20px',
+                padding: '6px 14px',
+                fontSize: '0.82rem',
+                whiteSpace: 'nowrap',
+                fontWeight: statusFilter === tab.id ? '700' : '500'
+              }}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {loading && (
@@ -235,7 +291,47 @@ const styles = {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: '24px'
+    marginBottom: '20px',
+    flexWrap: 'wrap',
+    gap: '12px'
+  },
+  filterRow: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '12px',
+    marginBottom: '20px'
+  },
+  searchBox: {
+    position: 'relative',
+    width: '100%'
+  },
+  searchInput: {
+    width: '100%',
+    padding: '10px 36px 10px 14px',
+    borderRadius: 'var(--radius-input, 4px)',
+    backgroundColor: 'var(--color-surface, #23221e)',
+    border: '1px solid var(--color-border-subtle, rgba(148, 137, 121, 0.25))',
+    color: 'var(--color-text)',
+    fontSize: '0.9rem'
+  },
+  clearSearchBtn: {
+    position: 'absolute',
+    right: '10px',
+    top: '50%',
+    transform: 'translateY(-50%)',
+    background: 'none',
+    border: 'none',
+    color: 'var(--color-text-muted)',
+    cursor: 'pointer',
+    fontSize: '0.9rem',
+    padding: '4px'
+  },
+  filterChips: {
+    display: 'flex',
+    gap: '8px',
+    overflowX: 'auto',
+    WebkitOverflowScrolling: 'touch',
+    paddingBottom: '4px'
   }
 };
 

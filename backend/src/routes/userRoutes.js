@@ -12,8 +12,6 @@ const { handleValidationErrors } = require('../middleware/validator');
 
 const router = express.Router();
 
-const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]).{8,}$/;
-
 const driverValidation = [
   body('name')
     .trim()
@@ -32,10 +30,8 @@ const driverValidation = [
     .withMessage('Driver phone number is required.')
     .isLength({ max: 30 }),
   body('password')
-    .isLength({ min: 8 })
-    .withMessage('Password must be at least 8 characters long.')
-    .matches(passwordRegex)
-    .withMessage('Password must contain upper, lower, number, and symbol.')
+    .isLength({ min: 6 })
+    .withMessage('Password must be at least 6 characters long.')
 ];
 
 router.use(protect);

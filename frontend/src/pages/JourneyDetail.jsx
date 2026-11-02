@@ -59,7 +59,31 @@ const JourneyDetail = () => {
       return setBookingError(`Only customer accounts can place bookings. (Logged in as ${user.role})`);
     }
 
+    // Guard: Ongoing journey
+    if (journey.status === 'in_transit') {
+      return setBookingError('Cannot book this journey: This trip is currently ongoing (in transit) and is no longer accepting new bookings.');
+    }
+
+    // Guard: Completed journey
+    if (journey.status === 'completed') {
+      return setBookingError('Cannot book this journey: This trip has already arrived at its destination and is completed.');
+    }
+
+    // Guard: Cancelled journey
+    if (journey.status === 'cancelled') {
+      return setBookingError('Cannot book this journey: This trip has been cancelled and is unavailable.');
+    }
+
+    // Guard: Past departure time
+    if (journey.departureTime && new Date(journey.departureTime) < new Date()) {
+      return setBookingError('Cannot book this journey: The scheduled departure time has already passed.');
+    }
+
     const isTruck = journey.vehicle?.type === 'truck';
+
+    if (!isTruck && journey.seatsLeft <= 0) {
+      return setBookingError('Cannot book this journey: This trip is completely sold out.');
+    }
 
     if (!isTruck && seats > journey.seatsLeft) {
       return setBookingError(`Requested ${seats} seats, but only ${journey.seatsLeft} are available.`);
@@ -78,7 +102,7 @@ const JourneyDetail = () => {
         payload.seats = Number(seats);
       }
 
-      const res = await api.post('/api/bookings', payload);
+      const res = await api.post('/bookings', payload);
       if (res.data?.success) {
         setBookingSuccess(res.data.data);
         // Refresh journey to recalculate remaining seats
@@ -113,6 +137,12 @@ const JourneyDetail = () => {
 
   const isTruck = journey.vehicle?.type === 'truck';
   const departureDate = new Date(journey.departureTime);
+  const isOngoing = journey.status === 'in_transit';
+  const isCompleted = journey.status === 'completed';
+  const isCancelled = journey.status === 'cancelled';
+  const isPastDeparture = departureDate < new Date();
+  const isSoldOut = !isTruck && journey.seatsLeft <= 0;
+  const isBookable = !isOngoing && !isCompleted && !isCancelled && !isPastDeparture && !isSoldOut;
 
   return (
     <div style={styles.container}>
@@ -258,6 +288,65 @@ const JourneyDetail = () => {
                   </button>
                 </div>
               </div>
+            ) : isOngoing ? (
+              <div style={styles.statusNoticeBox}>
+                <div className="badge badge-warning" style={{ alignSelf: 'flex-start', marginBottom: 10 }}>
+                  Trip Ongoing (In Transit)
+                </div>
+                <h4 style={{ color: 'var(--color-warning, #e2ba64)', margin: '4px 0 8px' }}>
+                  Bookings Are Closed
+                </h4>
+                <p className="text-muted" style={{ fontSize: '0.88rem', lineHeight: '1.5' }}>
+                  This vehicle is already en route. New bookings cannot be made for an active trip in transit.
+                </p>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '16px' }}>
+                  <Link to={`/track/${journey._id}`} className="btn btn-primary" style={{ width: '100%' }}>
+                    📍 Track Live Vehicle GPS
+                  </Link>
+                  <Link to="/" className="btn btn-secondary" style={{ width: '100%' }}>
+                    Browse Upcoming Journeys
+                  </Link>
+                </div>
+              </div>
+            ) : isCompleted ? (
+              <div style={styles.statusNoticeBox}>
+                <div className="badge badge-secondary" style={{ alignSelf: 'flex-start', marginBottom: 10 }}>
+                  Trip Completed
+                </div>
+                <h4 style={{ margin: '4px 0 8px' }}>Journey Completed</h4>
+                <p className="text-muted" style={{ fontSize: '0.88rem', lineHeight: '1.5' }}>
+                  This trip has safely arrived at its destination and concluded. Reservations are closed.
+                </p>
+                <Link to="/" className="btn btn-primary" style={{ width: '100%', marginTop: '16px' }}>
+                  Browse Available Journeys
+                </Link>
+              </div>
+            ) : isCancelled ? (
+              <div style={styles.statusNoticeBox}>
+                <div className="badge badge-danger" style={{ alignSelf: 'flex-start', marginBottom: 10 }}>
+                  Cancelled
+                </div>
+                <h4 style={{ color: 'var(--color-danger)', margin: '4px 0 8px' }}>Journey Cancelled</h4>
+                <p className="text-muted" style={{ fontSize: '0.88rem', lineHeight: '1.5' }}>
+                  This trip was cancelled by management and is unavailable for passenger or freight booking.
+                </p>
+                <Link to="/" className="btn btn-secondary" style={{ width: '100%', marginTop: '16px' }}>
+                  Find Alternative Trips
+                </Link>
+              </div>
+            ) : isPastDeparture ? (
+              <div style={styles.statusNoticeBox}>
+                <div className="badge badge-warning" style={{ alignSelf: 'flex-start', marginBottom: 10 }}>
+                  Departed
+                </div>
+                <h4 style={{ margin: '4px 0 8px' }}>Departure Time Passed</h4>
+                <p className="text-muted" style={{ fontSize: '0.88rem', lineHeight: '1.5' }}>
+                  The scheduled departure time for this trip has already passed.
+                </p>
+                <Link to="/" className="btn btn-secondary" style={{ width: '100%', marginTop: '16px' }}>
+                  Browse Upcoming Journeys
+                </Link>
+              </div>
             ) : (
               <form onSubmit={handleBookingSubmit} style={styles.bookingForm}>
                 {bookingError && <div className="alert alert-danger">{bookingError}</div>}
@@ -315,11 +404,11 @@ const JourneyDetail = () => {
                   type="submit"
                   className="btn btn-primary"
                   style={{ width: '100%' }}
-                  disabled={bookingLoading || (!isTruck && journey.seatsLeft <= 0)}
+                  disabled={bookingLoading || isSoldOut}
                 >
                   {bookingLoading
                     ? 'Submitting...'
-                    : !isTruck && journey.seatsLeft <= 0
+                    : isSoldOut
                     ? 'Trip Sold Out'
                     : 'Confirm Reservation'}
                 </button>
@@ -437,6 +526,14 @@ const styles = {
     padding: '12px',
     borderRadius: 'var(--radius-input)',
     border: '1px dashed var(--color-primary)'
+  },
+  statusNoticeBox: {
+    display: 'flex',
+    flexDirection: 'column',
+    padding: '16px',
+    backgroundColor: 'rgba(0, 0, 0, 0.25)',
+    borderRadius: 'var(--radius-input)',
+    border: '1px solid rgba(148, 137, 121, 0.25)'
   }
 };
 

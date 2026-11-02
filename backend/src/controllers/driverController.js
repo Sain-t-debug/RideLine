@@ -7,10 +7,21 @@
 const Journey = require('../models/Journey');
 const Booking = require('../models/Booking');
 
-// GET /api/driver/journeys - Driver views own assigned journeys only
+// GET /api/driver/journeys - Driver views assigned journeys with status query filter
 const getDriverJourneys = async (req, res, next) => {
   try {
-    const journeys = await Journey.find({ driver: req.user._id })
+    const { status } = req.query;
+    const filter = { driver: req.user._id };
+
+    if (status === 'active') {
+      filter.status = { $in: ['scheduled', 'accepted', 'in_transit'] };
+    } else if (status === 'completed') {
+      filter.status = 'completed';
+    } else if (status && status !== 'all') {
+      filter.status = status;
+    }
+
+    const journeys = await Journey.find(filter)
       .populate('vehicle', 'type plateNumber capacity')
       .sort({ departureTime: 1 });
 

@@ -310,10 +310,22 @@ const CustomerDashboard = () => {
 
                   <Link
                     to={`/journeys/${j._id}`}
-                    className="btn btn-primary btn-sm"
+                    className={`btn ${
+                      j.status === 'in_transit' ||
+                      j.status === 'completed' ||
+                      j.status === 'cancelled'
+                        ? 'btn-secondary'
+                        : 'btn-primary'
+                    } btn-sm`}
                     style={{ width: '100%', marginTop: '12px', textAlign: 'center' }}
                   >
-                    Reserve Now (Pay on Boarding)
+                    {j.status === 'in_transit'
+                      ? 'In Transit • View Details'
+                      : j.status === 'completed'
+                      ? 'Trip Completed'
+                      : j.status === 'cancelled'
+                      ? 'Trip Cancelled'
+                      : 'Reserve Now (Pay on Boarding)'}
                   </Link>
                 </div>
               );

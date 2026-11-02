@@ -103,13 +103,14 @@ const adminRes = mockRes();
 adminGuard(adminReq, adminRes, () => { nextCalled = true; });
 assert(nextCalled === true, 'Admin permitted on admin route');
 
-// 4. Password Strength Regex (min 8, upper, lower, number, symbol)
+// 4. Password Policy (min 6 characters)
 console.log('\n4. PASSWORD POLICY:');
-const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]).{8,}$/;
-assert(passwordRegex.test('password') === false, 'Rejects all lowercase');
-assert(passwordRegex.test('Password123') === false, 'Rejects without symbol');
-assert(passwordRegex.test('Pass1!') === false, 'Rejects less than 8 characters');
-assert(passwordRegex.test('Admin123!Secure') === true, 'Accepts strong valid password');
+const isValidPassword = (p) => typeof p === 'string' && p.length >= 6;
+assert(isValidPassword('pass') === false, 'Rejects less than 6 characters');
+assert(isValidPassword('12345') === false, 'Rejects 5 characters');
+assert(isValidPassword('simple') === true, 'Accepts simple lowercase 6 characters');
+assert(isValidPassword('123456') === true, 'Accepts numbers 6 characters');
+assert(isValidPassword('Admin123!Secure') === true, 'Accepts strong valid password');
 
 // 5. Booking Reference Format (RL-XXXXXX)
 console.log('\n5. BOOKING REFERENCE FORMAT:');

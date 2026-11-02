@@ -6,6 +6,7 @@
 
 const Booking = require('../models/Booking');
 const Journey = require('../models/Journey');
+const User = require('../models/User');
 const { generateBookingReference } = require('../utils/referenceGenerator');
 const { logAuditAction } = require('../utils/auditLogger');
 
@@ -16,13 +17,63 @@ const createBooking = async (req, res, next) => {
 
     const journey = await Journey.findById(journeyId).populate('vehicle');
     if (!journey) {
-      return res.status(404).json({ success: false, message: 'Journey not found.' });
+      return res.status(404).json({
+        success: false,
+        message: 'Journey not found. This trip may have been removed or rescheduled.'
+      });
     }
 
-    if (journey.status === 'completed' || journey.status === 'cancelled') {
+    // 1. Prevent booking ongoing journeys
+    if (journey.status === 'in_transit') {
       return res.status(400).json({
         success: false,
-        message: 'Cannot book a journey that has completed or been cancelled.'
+        message: 'Cannot book this journey: This trip is currently ongoing (in transit) and is no longer accepting new bookings.'
+      });
+    }
+
+    // 2. Prevent booking completed journeys
+    if (journey.status === 'completed') {
+      return res.status(400).json({
+        success: false,
+        message: 'Cannot book this journey: This trip has already reached its destination and is completed.'
+      });
+    }
+
+    // 3. Prevent booking cancelled journeys
+    if (journey.status === 'cancelled') {
+      return res.status(400).json({
+        success: false,
+        message: 'Cannot book this journey: This trip has been cancelled and is unavailable.'
+      });
+    }
+
+    // 4. Prevent booking journeys whose departure time has already passed
+    if (journey.departureTime && new Date(journey.departureTime) < new Date()) {
+      return res.status(400).json({
+        success: false,
+        message: 'Cannot book this journey: The scheduled departure time has already passed.'
+      });
+    }
+
+    // 5. Ensure vehicle is assigned
+    if (!journey.vehicle) {
+      return res.status(400).json({
+        success: false,
+        message: 'Cannot book this journey: No vehicle has been assigned to this trip yet.'
+      });
+    }
+
+    // 6. Prevent duplicate active bookings by the same customer on the same journey
+    const existingUserBooking = await Booking.findOne({
+      journey: journey._id,
+      customer: req.user._id,
+      status: { $in: ['requested', 'confirmed'] }
+    });
+
+    if (existingUserBooking) {
+      return res.status(400).json({
+        success: false,
+        message: `You already have an active reservation (Ref: ${existingUserBooking.reference}) for this trip. Check My Bookings to manage it.`
       });
     }
 
@@ -33,15 +84,22 @@ const createBooking = async (req, res, next) => {
       if (!cargoDescription || !cargoDescription.trim()) {
         return res.status(400).json({
           success: false,
-          message: 'Please provide a cargo description for truck transport.'
+          message: 'Please provide a cargo description for truck transport (e.g. items, estimated weight).'
         });
       }
     } else {
       const requestedSeats = Number(seats);
-      if (!requestedSeats || requestedSeats < 1) {
+      if (!requestedSeats || requestedSeats < 1 || !Number.isInteger(requestedSeats)) {
         return res.status(400).json({
           success: false,
-          message: 'Please specify at least 1 seat to book.'
+          message: 'Please specify a valid number of seats (at least 1).'
+        });
+      }
+
+      if (requestedSeats > 10) {
+        return res.status(400).json({
+          success: false,
+          message: 'Booking rejected: Maximum 10 seats allowed per booking.'
         });
       }
 
@@ -55,10 +113,17 @@ const createBooking = async (req, res, next) => {
       const capacity = journey.vehicle ? journey.vehicle.capacity : 0;
       const seatsLeft = Math.max(0, capacity - totalBookedSeats);
 
+      if (seatsLeft <= 0) {
+        return res.status(400).json({
+          success: false,
+          message: 'Booking rejected: This trip is completely sold out (0 seats remaining).'
+        });
+      }
+
       if (requestedSeats > seatsLeft) {
         return res.status(400).json({
           success: false,
-          message: `Booking rejected: ${requestedSeats} seats requested, but only ${seatsLeft} seats left.`
+          message: `Booking rejected: You requested ${requestedSeats} seat(s), but only ${seatsLeft} seat(s) remain available.`
         });
       }
     }
@@ -96,10 +161,23 @@ const createBooking = async (req, res, next) => {
   }
 };
 
-// GET /api/bookings/mine - Customer own bookings
+// GET /api/bookings/mine - Customer own bookings with status filtering
 const getMyBookings = async (req, res, next) => {
   try {
-    const bookings = await Booking.find({ customer: req.user._id })
+    const { status } = req.query;
+    const filter = { customer: req.user._id };
+
+    if (status === 'active') {
+      filter.status = { $in: ['requested', 'confirmed'] };
+    } else if (status === 'completed') {
+      filter.status = 'completed';
+    } else if (status === 'cancelled') {
+      filter.status = 'cancelled';
+    } else if (status && status !== 'all') {
+      filter.status = status;
+    }
+
+    const bookings = await Booking.find(filter)
       .populate({
         path: 'journey',
         populate: [
@@ -119,10 +197,37 @@ const getMyBookings = async (req, res, next) => {
   }
 };
 
-// GET /api/bookings - Admin list all bookings
+// GET /api/bookings - Admin list all bookings with search, status, and payment filters
 const getAllBookings = async (req, res, next) => {
   try {
-    const bookings = await Booking.find()
+    const { status, paymentStatus, search } = req.query;
+    const filter = {};
+
+    if (status && status !== 'all') {
+      filter.status = status;
+    }
+
+    if (paymentStatus && paymentStatus !== 'all') {
+      filter.paymentStatus = paymentStatus;
+    }
+
+    if (search && search.trim()) {
+      const term = search.trim();
+      const matchingUsers = await User.find({
+        $or: [
+          { name: { $regex: term, $options: 'i' } },
+          { email: { $regex: term, $options: 'i' } },
+          { phone: { $regex: term, $options: 'i' } }
+        ]
+      }).select('_id');
+
+      filter.$or = [
+        { reference: { $regex: term, $options: 'i' } },
+        { customer: { $in: matchingUsers.map((u) => u._id) } }
+      ];
+    }
+
+    const bookings = await Booking.find(filter)
       .populate('customer', 'name email phone')
       .populate({
         path: 'journey',

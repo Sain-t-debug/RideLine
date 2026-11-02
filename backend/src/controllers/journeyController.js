@@ -22,11 +22,17 @@ const getBookedSeatsForJourney = async (journeyId) => {
   return activeBookings.reduce((sum, b) => sum + (b.seats || 0), 0);
 };
 
-// GET /api/journeys - Public search
+// GET /api/journeys - Public search and admin query
 const getJourneys = async (req, res, next) => {
   try {
-    const { origin, destination, date } = req.query;
-    const filter = { status: { $ne: 'cancelled' } };
+    const { origin, destination, date, status } = req.query;
+    const filter = {};
+
+    if (status && status !== 'all') {
+      filter.status = status;
+    } else {
+      filter.status = { $ne: 'cancelled' };
+    }
 
     if (origin && typeof origin === 'string' && origin.trim()) {
       filter.origin = { $regex: new RegExp(origin.trim(), 'i') };
