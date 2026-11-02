@@ -191,13 +191,13 @@ const Home = () => {
       <section className="hero-section" style={styles.heroSection}>
         <div className="hero-container" style={styles.heroContainer}>
           {/* Status Live Indicator Pill */}
-          <div className="hero-announcement-pill" style={styles.announcementPill}>
+          {/* <div className="hero-announcement-pill" style={styles.announcementPill}>
             <span className="live-status-beacon" style={styles.pulseDot}></span>
             <span style={styles.announcementText}>
               <span className="desktop-text">SOUTH WEST NIGERIA INTERCITY TRANSIT &amp; HAULAGE RADAR</span>
               <span className="mobile-text">SW NIGERIA TRANSIT RADAR</span>
             </span>
-          </div>
+          </div> */}
 
           <h1 className="hero-title" style={styles.heroTitle}>
             Book it. Track it. Ride it.

@@ -1703,7 +1703,7 @@ tbody tr:hover {
   .navbar-brand-group {
     display: flex !important;
     align-items: center !important;
-    gap: 16px !important;
+    gap: 180px !important;
   }
 
   /* Footer */
