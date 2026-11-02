@@ -50,7 +50,7 @@ const DriverJobs = () => {
   };
 
   return (
-    <div style={styles.container}>
+    <div className="driver-jobs-container" style={styles.container}>
       <div style={styles.header}>
         <h1>Driver Dashboard</h1>
         <p className="text-muted">Assigned transport shifts and driving routes</p>
@@ -74,14 +74,14 @@ const DriverJobs = () => {
         </div>
       )}
 
-      <div style={styles.jobsList}>
+      <div className="driver-jobs-list" style={styles.jobsList}>
         {jobs.map((job) => {
           const departure = new Date(job.departureTime);
           const isScheduled = job.status === 'scheduled';
           const isInTransit = job.status === 'in_transit';
 
           return (
-            <div key={job._id} className="card" style={styles.jobCard}>
+            <div key={job._id} className="card driver-job-card" style={styles.jobCard}>
               <div style={styles.jobHeader}>
                 <div>
                   <span className="badge badge-secondary" style={{ marginBottom: 4 }}>
@@ -106,7 +106,7 @@ const DriverJobs = () => {
                 </span>
               </div>
 
-              <div style={styles.metaBox}>
+              <div className="driver-meta-box" style={styles.metaBox}>
                 <div>
                   <div className="text-muted" style={styles.metaTitle}>Departure</div>
                   <div style={styles.metaData}>
@@ -123,7 +123,7 @@ const DriverJobs = () => {
                 </div>
               </div>
 
-              <div style={styles.actionRow}>
+              <div className="driver-action-row" style={styles.actionRow}>
                 {isScheduled && (
                   <button
                     onClick={() => handleAcceptJob(job._id)}

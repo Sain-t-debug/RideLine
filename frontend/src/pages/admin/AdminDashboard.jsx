@@ -44,8 +44,8 @@ const AdminDashboard = () => {
   }
 
   return (
-    <div>
-      <div style={styles.header}>
+    <div className="admin-dashboard-container">
+      <div className="admin-header" style={styles.header}>
         <div>
           <h1>Operations Overview</h1>
           <p className="text-muted">Real-time status of Rideline transport operations</p>
@@ -56,8 +56,8 @@ const AdminDashboard = () => {
       </div>
 
       {/* Metrics Row */}
-      <div style={styles.metricsGrid}>
-        <div className="card" style={styles.metricCard}>
+      <div className="admin-metrics-grid" style={styles.metricsGrid}>
+        <div className="card admin-metric-card" style={styles.metricCard}>
           <div style={styles.metricLabel}>Pending Bookings</div>
           <div style={{ ...styles.metricValue, color: 'var(--color-warning)' }}>
             {stats?.pendingBookings ?? 0}

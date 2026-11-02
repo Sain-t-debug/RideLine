@@ -74,23 +74,23 @@ const CustomerDashboard = () => {
   const completedCount = bookings.filter((b) => b.status === 'completed').length;
 
   return (
-    <div style={styles.container}>
+    <div className="customer-dashboard-container" style={styles.container}>
       {/* ================= WELCOME BANNER ================= */}
-      <section style={styles.welcomeBanner}>
+      <section className="customer-welcome-banner" style={styles.welcomeBanner}>
         <div style={styles.bannerContent}>
           <div style={styles.statusPill}>
             <span style={styles.pulseDot}></span>
             <span>CUSTOMER TRANSIT TERMINAL • SOUTH WEST CORRIDORS ACTIVE</span>
           </div>
 
-          <h1 style={styles.welcomeTitle}>
+          <h1 className="customer-welcome-title" style={styles.welcomeTitle}>
             Welcome back, {user?.name || 'Passenger'}! 👋
           </h1>
-          <p style={styles.welcomeSubtitle}>
+          <p className="customer-welcome-subtitle" style={styles.welcomeSubtitle}>
             Your verified Rideline passenger portal. Track active trips live every 5 seconds, reserve seats or cargo, and pay cash at the vehicle door upon boarding.
           </p>
 
-          <div style={styles.metaRow}>
+          <div className="customer-meta-row" style={styles.metaRow}>
             <div style={styles.metaItem}>
               <span style={styles.metaLabel}>Account Email</span>
               <strong style={styles.metaVal}>{user?.email}</strong>
@@ -110,8 +110,8 @@ const CustomerDashboard = () => {
       </section>
 
       {/* ================= STAT METRIC CARDS ================= */}
-      <section style={styles.statsGrid}>
-        <div className="card" style={styles.statCard}>
+      <section className="customer-stats-grid" style={styles.statsGrid}>
+        <div className="card customer-stat-card" style={styles.statCard}>
           <div style={styles.statIcon}>🎫</div>
           <div>
             <div style={styles.statNumber}>{bookings.length}</div>
@@ -119,7 +119,7 @@ const CustomerDashboard = () => {
           </div>
         </div>
 
-        <div className="card" style={styles.statCard}>
+        <div className="card customer-stat-card" style={styles.statCard}>
           <div style={styles.statIcon}>🚀</div>
           <div>
             <div style={styles.statNumber}>{activeBookings.length}</div>
@@ -127,7 +127,7 @@ const CustomerDashboard = () => {
           </div>
         </div>
 
-        <div className="card" style={styles.statCard}>
+        <div className="card customer-stat-card" style={styles.statCard}>
           <div style={styles.statIcon}>✅</div>
           <div>
             <div style={styles.statNumber}>{completedCount}</div>
@@ -135,7 +135,7 @@ const CustomerDashboard = () => {
           </div>
         </div>
 
-        <div className="card" style={styles.statCard}>
+        <div className="card customer-stat-card" style={styles.statCard}>
           <div style={styles.statIcon}>📡</div>
           <div>
             <div style={styles.statNumber}>5s GPS</div>
@@ -146,8 +146,8 @@ const CustomerDashboard = () => {
 
       {/* ================= NEXT UPCOMING TRIP SPOTLIGHT ================= */}
       {nextTrip && (
-        <section style={styles.spotlightSection}>
-          <div style={styles.spotlightCard}>
+        <section className="customer-spotlight-section" style={styles.spotlightSection}>
+          <div className="customer-spotlight-card" style={styles.spotlightCard}>
             <div style={styles.spotlightHeader}>
               <div style={styles.spotlightTag}>
                 <span style={styles.radarDot}>●</span> NEXT SCHEDULED TRIP
@@ -158,7 +158,7 @@ const CustomerDashboard = () => {
             </div>
 
             <div style={styles.spotlightBody}>
-              <div style={styles.spotlightRoute}>
+              <div className="customer-spotlight-route" style={styles.spotlightRoute}>
                 <div style={styles.cityBlock}>
                   <span style={styles.cityLabel}>Origin Departure</span>
                   <span style={styles.cityName}>{nextTrip.journey?.origin || 'Origin'}</span>
@@ -173,7 +173,7 @@ const CustomerDashboard = () => {
                 </div>
               </div>
 
-              <div style={styles.spotlightDetails}>
+              <div className="customer-spotlight-details" style={styles.spotlightDetails}>
                 <div>
                   <span style={styles.detailLabel}>Departure Schedule</span>
                   <strong style={styles.detailValue}>
@@ -205,7 +205,7 @@ const CustomerDashboard = () => {
                 </div>
               </div>
 
-              <div style={styles.spotlightActions}>
+              <div className="customer-spotlight-actions" style={styles.spotlightActions}>
                 {nextTrip.journey?._id && (
                   <Link
                     to={`/track/${nextTrip.journey._id}`}
@@ -238,7 +238,7 @@ const CustomerDashboard = () => {
           </Link>
         </div>
 
-        <div style={styles.corridorPills}>
+        <div className="customer-corridor-pills" style={styles.corridorPills}>
           {corridors.map((c) => (
             <button
               key={c.id}
@@ -254,7 +254,7 @@ const CustomerDashboard = () => {
         </div>
 
         {/* Departures Grid */}
-        <div style={styles.departuresGrid}>
+        <div className="customer-departures-grid" style={styles.departuresGrid}>
           {loading && (
             <div className="spinner-container" style={{ gridColumn: '1 / -1', padding: '40px 0' }}>
               <div className="spinner"></div>

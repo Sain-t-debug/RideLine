@@ -174,7 +174,7 @@ const DriverJobScreen = () => {
   const isCompleted = journey.status === 'completed';
 
   return (
-    <div style={styles.container}>
+    <div className="driver-job-screen" style={styles.container}>
       <Link to="/driver" style={styles.backLink}>
         &larr; Return to Shifts
       </Link>

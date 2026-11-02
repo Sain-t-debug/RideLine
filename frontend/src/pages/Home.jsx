@@ -421,8 +421,8 @@ const Home = () => {
       </section>
 
       {/* ================= IMPROVED SCHEDULED DEPARTURES CARDS ================= */}
-      <section id="departures" style={styles.listSection}>
-        <div style={styles.listHeader}>
+      <section id="departures" className="departures-section" style={styles.listSection}>
+        <div className="departures-list-header" style={styles.listHeader}>
           <div>
             <div style={styles.sectionPill}>
               <span>⚡ LIVE SCHEDULED RUNS</span>
@@ -435,7 +435,7 @@ const Home = () => {
             </p>
           </div>
 
-          <div style={styles.filterPillsStrip}>
+          <div className="departures-filter-strip" style={styles.filterPillsStrip}>
             <button
               onClick={() => setSelectedType('all')}
               style={{
@@ -496,7 +496,7 @@ const Home = () => {
         )}
 
         {/* IMPROVED DEPARTURE CARDS GRID */}
-        <div style={styles.grid}>
+        <div className="departures-grid" style={styles.grid}>
           {filteredJourneys.map((journey) => {
             const isTruck = journey.vehicle?.type === 'truck';
             const departure = new Date(journey.departureTime);
@@ -507,9 +507,9 @@ const Home = () => {
             const estDuration = getDuration(journey.origin, journey.destination);
 
             return (
-              <div key={journey._id} className="card" style={styles.improvedCard}>
+              <div key={journey._id} className="card departure-pass-card" style={styles.improvedCard}>
                 {/* 1. CARD TOP STATUS & FLEET BAR */}
-                <div style={styles.cardHeaderStrip}>
+                <div className="card-header-strip" style={styles.cardHeaderStrip}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                     <span className="badge badge-secondary" style={styles.vehiclePill}>
                       {isTruck ? '🚚 Heavy Freight Cargo' : '🚌 Luxury AC Coach'}
@@ -533,10 +533,10 @@ const Home = () => {
                 </div>
 
                 {/* 2. VISUAL ROUTE TIMELINE & TERMINALS */}
-                <div style={styles.timelineBox}>
-                  <div style={styles.timelineRow}>
+                <div className="timeline-box" style={styles.timelineBox}>
+                  <div className="timeline-row" style={styles.timelineRow}>
                     {/* Origin */}
-                    <div style={styles.timelineStop}>
+                    <div className="timeline-stop timeline-origin" style={styles.timelineStop}>
                       <span style={styles.departureHour}>
                         {departure.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </span>
@@ -545,9 +545,9 @@ const Home = () => {
                     </div>
 
                     {/* Central Route Line with Duration */}
-                    <div style={styles.transitCenter}>
+                    <div className="transit-center" style={styles.transitCenter}>
                       <span style={styles.durationPill}>⏱️ {estDuration}</span>
-                      <div style={styles.transitLineWrapper}>
+                      <div className="transit-line-wrapper" style={styles.transitLineWrapper}>
                         <div style={styles.transitDotStart}></div>
                         <div style={styles.transitLineDashed}></div>
                         <span style={styles.transitVehicleSymbol}>{isTruck ? '🚚' : '🚌'}</span>
@@ -560,7 +560,7 @@ const Home = () => {
                     </div>
 
                     {/* Destination */}
-                    <div style={{ ...styles.timelineStop, alignItems: 'flex-end', textAlign: 'right' }}>
+                    <div className="timeline-stop timeline-dest" style={{ ...styles.timelineStop, alignItems: 'flex-end', textAlign: 'right' }}>
                       <span style={styles.departureDate}>
                         {departure.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}
                       </span>
@@ -571,7 +571,7 @@ const Home = () => {
 
                   {/* Route Stops Ribbon */}
                   {journey.stops && journey.stops.length > 0 && (
-                    <div style={styles.stopsRibbon}>
+                    <div className="stops-ribbon" style={styles.stopsRibbon}>
                       <span style={styles.stopsLabel}>En Route Stops:</span>
                       <span style={styles.stopsList}>{journey.stops.join(' • ')}</span>
                     </div>
@@ -579,7 +579,7 @@ const Home = () => {
                 </div>
 
                 {/* 3. AMENITIES & FLEET SPECIFICATIONS */}
-                <div style={styles.perksRow}>
+                <div className="perks-row" style={styles.perksRow}>
                   {!isTruck ? (
                     <>
                       <span style={styles.perkChip}>❄️ Air Conditioned</span>
@@ -599,7 +599,7 @@ const Home = () => {
                 </div>
 
                 {/* 4. CAPACITY PROGRESS METER */}
-                <div style={styles.capacityWrapper}>
+                <div className="capacity-wrapper" style={styles.capacityWrapper}>
                   <div style={styles.capacityMeta}>
                     <span style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>
                       {isTruck ? 'Payload Capacity' : 'Seat Availability'}
@@ -634,8 +634,8 @@ const Home = () => {
                 </div>
 
                 {/* 5. PRICING & CALL-TO-ACTION */}
-                <div style={styles.cardFooter}>
-                  <div style={styles.priceContainer}>
+                <div className="card-footer" style={styles.cardFooter}>
+                  <div className="price-container" style={styles.priceContainer}>
                     <span style={styles.priceLabel}>FARED DUE (CASH ON BOARDING)</span>
                     <div style={styles.priceNumber}>
                       ₦{journey.price?.toLocaleString()}
@@ -644,7 +644,7 @@ const Home = () => {
                     <span style={styles.zeroCardGuarantee}>✓ Zero card required • Pay upon boarding</span>
                   </div>
 
-                  <div style={styles.cardActionButtons}>
+                  <div className="card-action-buttons" style={styles.cardActionButtons}>
                     <Link
                       to={`/journeys/${journey._id}`}
                       className={`btn ${isSoldOut ? 'btn-secondary' : 'btn-primary'}`}
@@ -1257,7 +1257,7 @@ const styles = {
   },
   grid: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))',
+    gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 340px), 1fr))',
     gap: '24px'
   },
 
@@ -1321,7 +1321,8 @@ const styles = {
     display: 'flex',
     flexDirection: 'column',
     gap: '2px',
-    flex: '1 1 110px'
+    flex: '1 1 90px',
+    minWidth: 0
   },
   departureHour: {
     fontSize: '1.25rem',
@@ -1349,7 +1350,8 @@ const styles = {
     flexDirection: 'column',
     alignItems: 'center',
     gap: '4px',
-    flex: '1 1 120px'
+    flex: '1 1 90px',
+    minWidth: 0
   },
   durationPill: {
     fontSize: '0.72rem',

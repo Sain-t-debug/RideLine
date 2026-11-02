@@ -1,5 +1,11 @@
-/* Rideline Luxury Transit Design System */
-/* Requested Color Palette: #41431B, #AEB784, #E3DBBB, #F8F3E1 */
+/* ==========================================================================
+   RIDELINE LUXURY INTERCITY TRANSIT & LOGISTICS DESIGN SYSTEM
+   Palette Tokens:
+     #41431B (Deep Olive Surface)
+     #AEB784 (Muted Sage Border/Accent)
+     #E3DBBB (Warm Parchment Sand)
+     #F8F3E1 (Crisp Linen Primary)
+   ========================================================================== */
 
 :root {
   /* Core Palette Tokens */
@@ -29,13 +35,24 @@
   --radius-card: 14px;
   --radius-input: 10px;
   --radius-badge: 8px;
-  --tap-target: 46px;
+  --tap-target: 46px; /* Guaranteed >= 44px for touchscreens */
 }
 
-* {
+/* ==========================================================================
+   GLOBAL RESET & ZERO-OVERFLOW FOUNDATION
+   ========================================================================== */
+*, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+}
+
+html {
+  overflow-x: hidden;
+  width: 100%;
+  max-width: 100vw;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
@@ -44,6 +61,10 @@ body {
   color: var(--color-text);
   line-height: 1.55;
   min-height: 100vh;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+  position: relative;
   display: flex;
   flex-direction: column;
   -webkit-font-smoothing: antialiased;
@@ -54,12 +75,22 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+img, svg, video, canvas {
+  max-width: 100%;
+  height: auto;
+  display: block;
 }
 
 a {
   color: var(--color-accent);
   text-decoration: none;
   transition: opacity 0.2s ease, color 0.2s ease;
+  touch-action: manipulation;
 }
 
 a:hover {
@@ -67,23 +98,41 @@ a:hover {
   opacity: 0.95;
 }
 
-/* Typography */
+/* ==========================================================================
+   FLUID TYPOGRAPHY (NO HORIZONTAL OVERFLOW AT ANY VIEWPORT)
+   ========================================================================== */
 h1, h2, h3, h4, h5, h6 {
   color: var(--color-primary);
   font-weight: 700;
   line-height: 1.25;
   letter-spacing: -0.02em;
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
+
+h1 { font-size: clamp(1.85rem, 3.5vw + 0.8rem, 3.2rem); }
+h2 { font-size: clamp(1.4rem, 2.8vw + 0.5rem, 2.3rem); }
+h3 { font-size: clamp(1.15rem, 2vw + 0.4rem, 1.6rem); }
+h4 { font-size: clamp(1rem, 1.4vw + 0.3rem, 1.25rem); }
 
 p, span, label {
   color: var(--color-text);
+  overflow-wrap: break-word;
 }
 
 .text-muted {
   color: var(--color-text-muted);
 }
 
-/* Form Controls & Inputs */
+code, kbd, samp, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* ==========================================================================
+   FORM CONTROLS & ACCESSIBLE TOUCH TARGETS (>= 44px)
+   ========================================================================== */
 input, select, textarea {
   width: 100%;
   min-height: var(--tap-target);
@@ -95,6 +144,7 @@ input, select, textarea {
   font-size: 0.95rem;
   font-family: inherit;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  touch-action: manipulation;
 }
 
 input:focus, select:focus, textarea:focus {
@@ -107,7 +157,17 @@ input::placeholder, textarea::placeholder {
   color: rgba(174, 183, 132, 0.6);
 }
 
-/* Buttons */
+/* Form row utilities */
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: 100%;
+}
+
+/* ==========================================================================
+   BUTTONS (TOUCH TARGETS >= 44px COMPLIANT)
+   ========================================================================== */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -123,6 +183,10 @@ input::placeholder, textarea::placeholder {
   border: 1px solid transparent;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   text-align: center;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  white-space: normal;
 }
 
 .btn:disabled {
@@ -130,7 +194,6 @@ input::placeholder, textarea::placeholder {
   cursor: not-allowed;
 }
 
-/* Primary Button: primary light linen with dark olive text */
 .btn-primary {
   background-color: var(--color-primary);
   color: var(--color-text-on-primary);
@@ -145,7 +208,6 @@ input::placeholder, textarea::placeholder {
   box-shadow: 0 4px 14px rgba(248, 243, 225, 0.25);
 }
 
-/* Secondary Button: transparent with sage border */
 .btn-secondary {
   background-color: transparent;
   color: var(--color-primary);
@@ -169,19 +231,21 @@ input::placeholder, textarea::placeholder {
 }
 
 .btn-sm {
-  min-height: 36px;
-  padding: 6px 14px;
+  min-height: 44px; /* Ensured >= 44px touch target on mobile while keeping compact visual look */
+  padding: 8px 16px;
   font-size: 0.85rem;
   border-radius: 8px;
 }
 
 .btn-lg {
-  min-height: 54px;
+  min-height: 56px;
   padding: 14px 30px;
   font-size: 1.1rem;
 }
 
-/* Cards */
+/* ==========================================================================
+   CARDS & STRUCTURAL CONTAINERS
+   ========================================================================== */
 .card {
   background-color: var(--color-surface);
   border: 1px solid var(--color-border-subtle);
@@ -189,6 +253,8 @@ input::placeholder, textarea::placeholder {
   padding: 24px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .card-interactive:hover {
@@ -211,6 +277,7 @@ input::placeholder, textarea::placeholder {
   color: var(--color-accent);
   margin-bottom: 16px;
   letter-spacing: 0.02em;
+  max-width: 100%;
 }
 
 .feature-pill {
@@ -225,6 +292,7 @@ input::placeholder, textarea::placeholder {
   font-weight: 600;
   color: var(--color-text);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  max-width: 100%;
 }
 
 /* Filter Chips */
@@ -232,6 +300,7 @@ input::placeholder, textarea::placeholder {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-height: 44px;
   padding: 9px 18px;
   background-color: rgba(28, 30, 11, 0.6);
   border: 1px solid var(--color-border-subtle);
@@ -241,6 +310,7 @@ input::placeholder, textarea::placeholder {
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
+  touch-action: manipulation;
 }
 
 .filter-chip:hover {
@@ -265,6 +335,8 @@ input::placeholder, textarea::placeholder {
   border-radius: var(--radius-badge);
   text-transform: uppercase;
   letter-spacing: 0.5px;
+  max-width: 100%;
+  white-space: nowrap;
 }
 
 .badge-success {
@@ -297,6 +369,7 @@ input::placeholder, textarea::placeholder {
   border-radius: var(--radius-input);
   margin-bottom: 16px;
   font-size: 0.95rem;
+  max-width: 100%;
 }
 
 .alert-danger {
@@ -323,7 +396,7 @@ input::placeholder, textarea::placeholder {
   color: var(--color-primary);
 }
 
-/* Progress bar for seat capacity */
+/* Progress bar for capacity */
 .capacity-bar {
   width: 100%;
   height: 6px;
@@ -339,7 +412,7 @@ input::placeholder, textarea::placeholder {
   transition: width 0.3s ease;
 }
 
-/* FAQ Card */
+/* FAQ Accordion */
 .faq-card {
   background-color: var(--color-surface);
   border: 1px solid var(--color-border-subtle);
@@ -347,6 +420,7 @@ input::placeholder, textarea::placeholder {
   padding: 20px 24px;
   cursor: pointer;
   transition: all 0.2s ease;
+  min-height: 48px;
 }
 
 .faq-card:hover {
@@ -360,8 +434,9 @@ input::placeholder, textarea::placeholder {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 40px;
+  padding: 40px 20px;
   gap: 16px;
+  width: 100%;
 }
 
 .spinner {
@@ -379,14 +454,18 @@ input::placeholder, textarea::placeholder {
   }
 }
 
-/* Table styles */
+/* Table Responsive Container */
 .table-responsive {
   width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: var(--radius-input);
+  margin-bottom: 12px;
 }
 
 table {
   width: 100%;
+  min-width: 580px; /* Ensures clean readable table cols without collapsing */
   border-collapse: collapse;
   text-align: left;
 }
@@ -407,17 +486,16 @@ tbody tr:hover {
   background-color: rgba(248, 243, 225, 0.03);
 }
 
-/* Map Containers */
+/* Leaflet Map Containers */
 .leaflet-container {
-  width: 100%;
-  height: 100%;
-  min-height: 400px;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 340px;
   border-radius: var(--radius-card);
   border: 1px solid var(--color-border-subtle);
   z-index: 1;
 }
 
-/* Leaflet Tile dark olive inversion */
 .leaflet-tile {
   filter: brightness(0.65) invert(1) contrast(2.2) hue-rotate(50deg) saturate(0.5);
 }
@@ -434,11 +512,119 @@ tbody tr:hover {
 }
 
 /* ==========================================================================
-   INTERACTIVE DISPATCH COMMAND DECK & CORRIDOR MATRIX
-   Palette: #41431B (Deep Olive), #AEB784 (Sage), #E3DBBB (Sand), #F8F3E1 (Linen)
+   NAVIGATION BAR & FOOTER (RESPONSIVE TOUCH-FIRST FOUNDATION)
    ========================================================================== */
+.navbar {
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-border-subtle);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  padding: 12px 0;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  width: 100%;
+}
 
-/* Hero Live Status Beacon */
+.navbar-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: 100%;
+}
+
+.navbar-logo-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  min-height: 44px;
+}
+
+.navbar-links {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.navbar-links a {
+  color: var(--color-text);
+  font-size: 0.925rem;
+  font-weight: 600;
+  padding: 8px 12px;
+  border-radius: var(--radius-input);
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.navbar-links a:hover {
+  background-color: rgba(227, 219, 187, 0.08);
+  color: var(--color-primary);
+}
+
+.navbar-user-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-left: 1px solid var(--color-border-subtle);
+  padding-left: 14px;
+}
+
+.navbar-auth-buttons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Footer */
+.footer-root {
+  background-color: var(--color-surface);
+  border-top: 1px solid var(--color-border-subtle);
+  margin-top: auto;
+  padding: 48px 0 28px 0;
+  color: var(--color-text-muted);
+  width: 100%;
+}
+
+.footer-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  width: 100%;
+}
+
+.footer-top-section {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 32px;
+  width: 100%;
+}
+
+.footer-bottom-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--color-border-subtle);
+  padding-top: 20px;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: 100%;
+}
+
+/* ==========================================================================
+   HERO COMMAND DECK & CORRIDOR GRID ARCHITECTURE
+   ========================================================================== */
 .hero-announcement-pill {
   display: inline-flex;
   align-items: center;
@@ -449,6 +635,7 @@ tbody tr:hover {
   border-radius: 999px;
   margin-bottom: 20px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  max-width: 100%;
 }
 
 .live-status-beacon {
@@ -458,6 +645,7 @@ tbody tr:hover {
   background-color: var(--color-success);
   box-shadow: 0 0 10px var(--color-success);
   animation: beacon-pulse 2s infinite ease-in-out;
+  flex-shrink: 0;
 }
 
 @keyframes beacon-pulse {
@@ -471,17 +659,6 @@ tbody tr:hover {
   }
 }
 
-.announcement-label {
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 1.2px;
-  color: var(--color-primary);
-  text-transform: uppercase;
-}
-
-/* ==========================================================================
-   DISPATCH COMMAND DECK CONTAINER
-   ========================================================================== */
 .dispatch-command-deck {
   width: 100%;
   max-width: 1160px;
@@ -506,7 +683,6 @@ tbody tr:hover {
   background: linear-gradient(90deg, transparent, var(--color-accent), transparent);
 }
 
-/* Control Bar (Fleet Pills & Reset) */
 .deck-control-bar {
   display: flex;
   justify-content: space-between;
@@ -515,6 +691,7 @@ tbody tr:hover {
   border-bottom: 1px solid rgba(174, 183, 132, 0.18);
   gap: 14px;
   flex-wrap: wrap;
+  width: 100%;
 }
 
 .fleet-pill-group {
@@ -525,12 +702,14 @@ tbody tr:hover {
   border-radius: 999px;
   border: 1px solid rgba(174, 183, 132, 0.25);
   flex-wrap: wrap;
+  align-items: center;
 }
 
 .fleet-selector-pill {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-height: 44px;
   padding: 8px 18px;
   background: transparent;
   border: none;
@@ -541,6 +720,7 @@ tbody tr:hover {
   cursor: pointer;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   white-space: nowrap;
+  touch-action: manipulation;
 }
 
 .fleet-selector-pill:hover {
@@ -559,6 +739,7 @@ tbody tr:hover {
   height: 6px;
   border-radius: 50%;
   background-color: var(--color-success);
+  flex-shrink: 0;
 }
 
 .deck-reset-btn {
@@ -571,9 +752,11 @@ tbody tr:hover {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: 44px;
   padding: 6px 14px;
   border-radius: 6px;
   transition: all 0.2s ease;
+  touch-action: manipulation;
 }
 
 .deck-reset-btn:hover {
@@ -581,7 +764,7 @@ tbody tr:hover {
   color: var(--color-primary);
 }
 
-/* Corridor Header */
+/* Corridor Header & 4-Tile Grid */
 .corridor-tiles-header {
   display: flex;
   justify-content: space-between;
@@ -589,6 +772,7 @@ tbody tr:hover {
   padding: 20px 24px 12px 24px;
   flex-wrap: wrap;
   gap: 8px;
+  width: 100%;
 }
 
 .corridor-label-title {
@@ -604,12 +788,12 @@ tbody tr:hover {
   color: var(--color-text-muted);
 }
 
-/* Corridor Grid (4 Rich Tiles) */
 .corridor-tiles-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 14px;
   padding: 0 24px 20px 24px;
+  width: 100%;
 }
 
 .corridor-tile-card {
@@ -626,6 +810,8 @@ tbody tr:hover {
   text-align: left;
   position: relative;
   overflow: hidden;
+  touch-action: manipulation;
+  min-width: 0;
 }
 
 .corridor-tile-card:hover {
@@ -645,30 +831,7 @@ tbody tr:hover {
   display: flex;
   justify-content: space-between;
   align-items: center;
-}
-
-.corridor-badge {
-  font-size: 0.7rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  padding: 3px 8px;
-  border-radius: 4px;
-  background: rgba(174, 183, 132, 0.2);
-  color: var(--color-accent);
-}
-
-.corridor-status-tag {
-  font-size: 0.7rem;
-  font-weight: 700;
-  color: var(--color-success);
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.tag-dot {
-  font-size: 0.8rem;
+  gap: 8px;
 }
 
 .corridor-tile-route {
@@ -676,6 +839,7 @@ tbody tr:hover {
   align-items: center;
   gap: 8px;
   margin: 4px 0;
+  min-width: 0;
 }
 
 .tile-city {
@@ -683,11 +847,15 @@ tbody tr:hover {
   font-weight: 800;
   color: var(--color-primary);
   letter-spacing: -0.3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .tile-arrow {
   color: var(--color-secondary);
   font-size: 1rem;
+  flex-shrink: 0;
 }
 
 .corridor-tile-meta {
@@ -698,33 +866,15 @@ tbody tr:hover {
   color: var(--color-text-muted);
   border-top: 1px solid rgba(174, 183, 132, 0.15);
   padding-top: 10px;
+  gap: 6px;
 }
 
-.corridor-tile-action {
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--color-accent);
-  transition: color 0.2s ease;
-}
-
-.corridor-tile-card.active .corridor-tile-action {
-  color: var(--color-primary);
-}
-
-/* Custom Search Floating Command Bar */
+/* Floating Deck Search Command Bar */
 .deck-search-bar {
   padding: 16px 24px 20px 24px;
   border-top: 1px solid rgba(174, 183, 132, 0.18);
   background: rgba(14, 16, 5, 0.45);
-}
-
-.search-bar-label {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--color-text-muted);
-  margin-bottom: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  width: 100%;
 }
 
 .deck-search-form {
@@ -732,11 +882,12 @@ tbody tr:hover {
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
+  width: 100%;
 }
 
 .deck-input-block {
-  flex: 1;
-  min-width: 170px;
+  flex: 1 1 180px;
+  min-width: 160px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -744,6 +895,7 @@ tbody tr:hover {
   border: 1px solid rgba(174, 183, 132, 0.35);
   border-radius: 10px;
   padding: 8px 14px;
+  min-height: 44px;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -765,7 +917,7 @@ tbody tr:hover {
   font-weight: 600 !important;
   padding: 0 !important;
   min-height: auto !important;
-  width: 100%;
+  width: 100% !important;
   box-shadow: none !important;
   outline: none !important;
 }
@@ -775,8 +927,10 @@ tbody tr:hover {
 }
 
 .deck-swap-icon-btn {
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  min-width: 44px;
   border-radius: 50%;
   background: var(--color-surface);
   border: 1px solid var(--color-secondary);
@@ -788,37 +942,40 @@ tbody tr:hover {
   transition: all 0.25s ease;
   font-size: 1.15rem;
   flex-shrink: 0;
+  touch-action: manipulation;
 }
 
 .deck-swap-icon-btn:hover {
-  transform: rotate(180deg) scale(1.1);
+  transform: rotate(180deg) scale(1.08);
   border-color: var(--color-primary);
 }
 
 .date-block {
-  min-width: 220px;
-}
-
-.date-picker {
-  cursor: pointer;
+  min-width: 210px;
 }
 
 .deck-date-chips {
   display: flex;
   gap: 4px;
   margin-left: 6px;
+  flex-shrink: 0;
 }
 
 .deck-chip {
   background: rgba(28, 30, 11, 0.8);
   border: 1px solid rgba(174, 183, 132, 0.35);
   color: var(--color-accent);
-  border-radius: 4px;
-  padding: 2px 7px;
-  font-size: 0.7rem;
+  border-radius: 6px;
+  padding: 6px 10px;
+  min-height: 34px;
+  font-size: 0.72rem;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.2s ease;
+  touch-action: manipulation;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .deck-chip:hover,
@@ -829,8 +986,8 @@ tbody tr:hover {
 }
 
 .deck-submit-btn {
-  min-height: 44px;
-  padding: 0 22px;
+  min-height: 46px;
+  padding: 0 24px;
   background-color: var(--color-primary);
   color: var(--color-text-on-primary);
   border: none;
@@ -841,9 +998,11 @@ tbody tr:hover {
   cursor: pointer;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   transition: all 0.2s ease;
   white-space: nowrap;
+  touch-action: manipulation;
 }
 
 .deck-submit-btn:hover {
@@ -864,6 +1023,7 @@ tbody tr:hover {
   font-size: 0.825rem;
   color: var(--color-text-muted);
   flex-wrap: wrap;
+  width: 100%;
 }
 
 .guarantee-node {
@@ -876,171 +1036,1016 @@ tbody tr:hover {
   color: var(--color-primary);
 }
 
-.node-icon {
-  font-size: 0.95rem;
+/* ==========================================================================
+   IMPROVED DEPARTURE BOARDING PASS CARDS & GRID
+   ========================================================================== */
+.departures-section {
+  width: 100%;
+  max-width: 1200px;
+  margin: 48px auto;
+  padding: 0 20px;
+}
+
+.departures-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)) !important;
+  gap: 24px !important;
+  width: 100% !important;
+}
+
+.departure-pass-card {
+  background-color: var(--color-surface);
+  border: 1px solid rgba(174, 183, 132, 0.3);
+  border-radius: 16px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  min-width: 0;
+  width: 100%;
+}
+
+.card-header-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}
+
+.timeline-box {
+  background-color: rgba(28, 30, 11, 0.55);
+  border: 1px solid rgba(174, 183, 132, 0.2);
+  border-radius: 12px;
+  padding: 16px;
+  width: 100%;
+}
+
+.timeline-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.timeline-stop {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 90px;
+  min-width: 0;
+}
+
+.transit-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: 1 1 80px;
+  min-width: 0;
+  text-align: center;
+}
+
+.transit-line-wrapper {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 4px;
+}
+
+.transit-dot-start {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #8dbd74;
+  flex-shrink: 0;
+}
+
+.transit-dot-end {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+.transit-line-dashed {
+  flex: 1;
+  height: 2px;
+  border-top: 2px dashed rgba(174, 183, 132, 0.4);
+}
+
+.stops-ribbon {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(174, 183, 132, 0.15);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.perks-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
+}
+
+.capacity-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(174, 183, 132, 0.2);
+  width: 100%;
+}
+
+.price-container {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.card-action-buttons {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
 }
 
 /* ==========================================================================
-   ADVANCED RESPONSIVE BREAKPOINTS (DESKTOP, TABLET, MOBILE, MICRO)
+   CUSTOMER DASHBOARD ENHANCEMENTS
    ========================================================================== */
+.customer-dashboard-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 30px 20px 60px 20px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
 
-/* Medium Desktops & Large Tablets (993px to 1200px) */
-@media (max-width: 1200px) {
+.customer-welcome-banner {
+  background: linear-gradient(135deg, rgba(65, 67, 27, 0.95) 0%, rgba(35, 37, 15, 0.98) 100%);
+  border-radius: 16px;
+  padding: 36px 32px;
+  color: var(--color-surface-soft);
+  border: 1px solid var(--color-primary-light);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+}
+
+.customer-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-top: 16px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  width: 100%;
+}
+
+.customer-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
+.customer-stat-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  min-width: 0;
+}
+
+.customer-spotlight-card {
+  background-color: var(--color-surface);
+  border: 2px solid var(--color-primary);
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: 0 8px 24px rgba(65, 67, 27, 0.12);
+  width: 100%;
+}
+
+.customer-spotlight-route {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.customer-spotlight-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 16px;
+  margin: 20px 0;
+  width: 100%;
+}
+
+.customer-spotlight-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.customer-corridor-pills {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  width: 100%;
+}
+
+/* ==========================================================================
+   ADMIN CONSOLE & DRIVER JOB COCKPIT ENHANCEMENTS
+   ========================================================================== */
+.admin-container {
+  display: flex;
+  min-height: calc(100vh - 130px);
+  flex-direction: row;
+  width: 100%;
+}
+
+.admin-sidebar {
+  width: 240px;
+  background-color: var(--color-surface);
+  border-right: 1px solid rgba(174, 183, 132, 0.25);
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.admin-nav-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.admin-nav-menu a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: var(--radius-input);
+  color: var(--color-text);
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: background-color 0.2s ease, color 0.2s ease;
+  touch-action: manipulation;
+}
+
+.admin-content {
+  flex: 1;
+  padding: 30px;
+  overflow-x: auto;
+  background-color: var(--color-bg);
+  min-width: 0;
+}
+
+.admin-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 20px;
+  width: 100%;
+}
+
+.driver-jobs-container {
+  max-width: 650px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  width: 100%;
+}
+
+.driver-jobs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.driver-job-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.driver-meta-box {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  background-color: rgba(0, 0, 0, 0.2);
+  padding: 12px;
+  border-radius: var(--radius-input);
+  width: 100%;
+}
+
+.driver-action-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.driver-cockpit-control-card {
+  padding: 24px;
+  margin-bottom: 20px;
+  background-color: var(--color-surface);
+  border: 2px solid var(--color-primary);
+  width: 100%;
+}
+
+/* ==========================================================================
+   CASCADE BREAKPOINTS: ULTRA-WIDE & DESKTOP (>= 1200px)
+   ========================================================================== */
+@media (min-width: 1200px) {
+  .hero-container,
+  .departures-section,
+  .customer-dashboard-container,
+  .navbar-container,
+  .footer-container {
+    max-width: 1200px;
+  }
+
   .corridor-tiles-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .customer-stats-grid,
+  .admin-metrics-grid {
+    grid-template-columns: repeat(4, 1fr);
   }
 }
 
-/* Tablets (769px to 992px) */
-@media (max-width: 992px) {
+/* ==========================================================================
+   CASCADE BREAKPOINTS: LAPTOPS & SMALL DESKTOPS (993px - 1199px)
+   ========================================================================== */
+@media (max-width: 1199px) and (min-width: 993px) {
   .hero-title {
-    font-size: 2.85rem !important;
+    font-size: 2.85rem;
   }
+
   .corridor-tiles-grid {
     grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
   }
-  .deck-search-form {
-    gap: 8px;
+
+  .departures-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 20px !important;
+  }
+
+  .customer-stats-grid,
+  .admin-metrics-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .admin-sidebar {
+    width: 210px;
+    padding: 20px 12px;
+  }
+
+  .admin-content {
+    padding: 24px;
   }
 }
 
-/* Mobile & Small Tablets (577px to 768px) */
+/* ==========================================================================
+   CASCADE BREAKPOINTS: TABLETS & IPADS (769px - 992px)
+   ========================================================================== */
+@media (max-width: 992px) and (min-width: 769px) {
+  .hero-section {
+    padding: 38px 20px 32px 20px !important;
+  }
+
+  .hero-title {
+    font-size: 2.5rem !important;
+  }
+
+  .hero-subtitle {
+    font-size: 1.05rem !important;
+  }
+
+  .corridor-tiles-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 12px;
+  }
+
+  .departures-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 18px !important;
+  }
+
+  .deck-search-form {
+    gap: 10px;
+  }
+
+  .deck-input-block {
+    flex: 1 1 calc(50% - 10px);
+  }
+
+  .deck-submit-btn {
+    width: 100%;
+    min-height: 48px;
+    justify-content: center;
+  }
+
+  .customer-welcome-banner {
+    padding: 28px 24px;
+  }
+
+  .customer-stats-grid,
+  .admin-metrics-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+
+  .admin-sidebar {
+    width: 200px;
+    padding: 16px 10px;
+  }
+
+  .admin-content {
+    padding: 20px;
+  }
+}
+
+/* ==========================================================================
+   CASCADE BREAKPOINTS: ALL TABLETS & BELOW (<= 992px)
+   ========================================================================== */
+@media (max-width: 992px) {
+  .standout-welcome-card {
+    flex-direction: column;
+    align-items: stretch !important;
+  }
+}
+
+/* ==========================================================================
+   CASCADE BREAKPOINTS: MOBILE PHONES & PHABLETS (481px - 768px)
+   ========================================================================== */
 @media (max-width: 768px) {
+  /* Admin Console mobile horizontal swipeable menu */
   .admin-container {
     flex-direction: column !important;
+    min-height: auto;
   }
+
   .admin-sidebar {
     width: 100% !important;
     border-right: none !important;
     border-bottom: 1px solid var(--color-border-subtle);
     padding: 12px 16px !important;
   }
+
   .admin-nav-menu {
     flex-direction: row !important;
-    overflow-x: auto;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
     padding-bottom: 6px;
     gap: 8px !important;
   }
+
   .admin-nav-menu a {
-    white-space: nowrap;
-    padding: 8px 12px !important;
-    font-size: 0.85rem !important;
+    white-space: nowrap !important;
+    min-height: 44px !important;
+    padding: 8px 14px !important;
+    font-size: 0.88rem !important;
   }
+
   .admin-content {
     padding: 16px !important;
   }
 
+  /* Command Deck & Corridor Grid */
   .corridor-tiles-grid {
-    grid-template-columns: 1fr;
-  }
-  .deck-search-form {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .deck-swap-icon-btn {
-    align-self: center;
-  }
-  .deck-submit-btn {
-    width: 100%;
-    min-height: 48px;
-    justify-content: center;
-  }
-  .spotlight-card-grid {
     grid-template-columns: 1fr !important;
-    padding: 22px !important;
+    padding: 0 16px 16px 16px !important;
+    gap: 10px !important;
   }
-  .steps-grid {
-    grid-template-columns: 1fr !important;
-  }
-  .journey-cards-grid {
-    grid-template-columns: 1fr !important;
-  }
-  .table-responsive {
-    display: block;
-    width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-}
 
-/* Standard Mobile Phones (up to 576px) */
-@media (max-width: 576px) {
-  .hero-section {
-    padding: 26px 12px 18px 12px !important;
+  .deck-search-form {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
   }
-  .hero-title {
-    font-size: 2.1rem !important;
-    letter-spacing: -0.5px !important;
-    margin-bottom: 10px !important;
+
+  .deck-input-block {
+    width: 100% !important;
+    flex: none !important;
   }
-  .hero-subtitle {
-    font-size: 0.925rem !important;
-    margin-bottom: 18px !important;
+
+  .deck-swap-icon-btn {
+    align-self: center !important;
+    margin: 2px 0 !important;
   }
-  .dispatch-command-deck {
-    border-radius: 14px;
+
+  .deck-submit-btn {
+    width: 100% !important;
+    min-height: 48px !important;
+    justify-content: center !important;
   }
-  .deck-control-bar {
-    padding: 12px 14px;
+
+  /* Departures Boarding Pass Grid & Cards */
+  .departures-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
   }
-  .fleet-selector-pill {
-    padding: 6px 12px;
-    font-size: 0.775rem;
+
+  .departure-pass-card {
+    padding: 18px 16px !important;
   }
-  .corridor-tiles-header {
-    padding: 14px 14px 10px 14px;
+
+  .card-footer {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
   }
-  .corridor-tiles-grid {
-    padding: 0 14px 14px 14px;
-    gap: 10px;
+
+  .card-action-buttons {
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 10px !important;
   }
-  .corridor-tile-card {
-    padding: 14px;
+
+  .card-action-buttons .btn {
+    flex: 1 !important;
+    min-height: 46px !important;
+    justify-content: center !important;
   }
-  .tile-city {
-    font-size: 1.05rem;
+
+  /* Customer Dashboard */
+  .customer-dashboard-container {
+    padding: 20px 16px 40px 16px !important;
+    gap: 24px !important;
   }
-  .deck-search-bar {
-    padding: 14px;
+
+  .customer-welcome-banner {
+    padding: 22px 18px !important;
+    border-radius: 14px !important;
   }
-  .deck-guarantee-ribbon {
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 12px 14px;
-    gap: 8px;
-    font-size: 0.775rem;
+
+  .customer-stats-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 12px !important;
   }
+
+  .customer-stat-card {
+    padding: 14px !important;
+    gap: 12px !important;
+  }
+
+  .customer-spotlight-card {
+    padding: 20px 16px !important;
+  }
+
+  .customer-spotlight-actions {
+    flex-direction: column !important;
+  }
+
+  .customer-spotlight-actions .btn {
+    width: 100% !important;
+    min-height: 46px !important;
+    text-align: center !important;
+  }
+
+  /* Driver Jobs & Cockpit */
+  .driver-jobs-container {
+    padding: 18px 14px !important;
+  }
+
+  .driver-action-row {
+    flex-direction: column !important;
+  }
+
+  .driver-action-row .btn {
+    width: 100% !important;
+    min-height: 48px !important;
+  }
+
+  /* Navigation Bar */
   .navbar-container {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
+    padding: 0 16px !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
   }
+
   .navbar-links {
-    width: 100%;
-    justify-content: flex-start;
-    flex-wrap: wrap;
+    width: 100% !important;
+    justify-content: flex-start !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    gap: 8px !important;
+    padding-bottom: 4px !important;
   }
+
+  .navbar-auth-buttons {
+    width: 100% !important;
+    display: flex !important;
+    gap: 8px !important;
+  }
+
+  .navbar-auth-buttons .btn {
+    flex: 1 !important;
+    min-height: 44px !important;
+  }
+
+  /* Footer */
+  .footer-container {
+    padding: 0 16px !important;
+    gap: 28px !important;
+  }
+
+  .footer-top-section {
+    grid-template-columns: 1fr !important;
+    gap: 24px !important;
+  }
+
   .footer-bottom-bar {
     flex-direction: column !important;
     text-align: center !important;
-    gap: 10px !important;
+    gap: 12px !important;
+  }
+
+  /* General Grid Adjustments */
+  .spotlight-card-grid,
+  .steps-grid,
+  .journey-cards-grid,
+  .comparison-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
   }
 }
 
-/* Ultra-Compact Small Phones (e.g. iPhone SE, 320px to 380px) */
-@media (max-width: 380px) {
+/* ==========================================================================
+   CASCADE BREAKPOINTS: COMPACT PHONES (320px - 480px, e.g. iPhone SE)
+   ========================================================================== */
+@media (max-width: 480px) {
+  /* Fluid Spacing & Zero Horizontal Margins */
+  .hero-section {
+    padding: 24px 12px 18px 12px !important;
+  }
+
+  .hero-container {
+    padding: 0 !important;
+    width: 100% !important;
+  }
+
+  .hero-announcement-pill {
+    padding: 4px 12px !important;
+    margin-bottom: 14px !important;
+    font-size: 0.72rem !important;
+    gap: 6px !important;
+  }
+
   .hero-title {
-    font-size: 1.8rem !important;
+    font-size: 1.95rem !important;
+    letter-spacing: -0.5px !important;
+    margin-bottom: 10px !important;
   }
+
+  .hero-subtitle {
+    font-size: 0.925rem !important;
+    margin-bottom: 18px !important;
+    line-height: 1.5 !important;
+  }
+
+  /* Hero Command Deck */
   .dispatch-command-deck {
-    border-radius: 10px;
+    border-radius: 12px !important;
+    border-width: 1px !important;
   }
+
+  .deck-control-bar {
+    padding: 10px 12px !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+
+  .fleet-pill-group {
+    width: 100% !important;
+    justify-content: flex-start !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    padding: 3px !important;
+    gap: 4px !important;
+  }
+
   .fleet-selector-pill {
-    padding: 5px 8px;
-    font-size: 0.725rem;
+    padding: 8px 12px !important;
+    font-size: 0.78rem !important;
+    min-height: 44px !important;
+    flex-shrink: 0;
   }
+
+  .corridor-tiles-header {
+    padding: 12px 12px 8px 12px !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 4px !important;
+  }
+
+  .corridor-tiles-grid {
+    padding: 0 12px 12px 12px !important;
+    gap: 8px !important;
+  }
+
+  .corridor-tile-card {
+    padding: 12px !important;
+    border-radius: 10px !important;
+    min-height: 44px !important;
+  }
+
+  .tile-city {
+    font-size: 1rem !important;
+  }
+
+  .corridor-tile-action {
+    font-size: 0.75rem !important;
+  }
+
+  .deck-search-bar {
+    padding: 12px !important;
+  }
+
+  .deck-input-block {
+    padding: 8px 12px !important;
+    border-radius: 8px !important;
+    min-height: 44px !important;
+  }
+
+  .date-block {
+    min-width: 100% !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+
+  .deck-date-chips {
+    margin-left: 0 !important;
+    width: 100% !important;
+    justify-content: flex-start !important;
+    gap: 6px !important;
+  }
+
   .deck-chip {
-    padding: 1px 4px;
-    font-size: 0.65rem;
+    flex: 1 !important;
+    min-height: 38px !important;
+    padding: 4px 10px !important;
+    font-size: 0.75rem !important;
+    text-align: center !important;
+  }
+
+  .deck-guarantee-ribbon {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    padding: 10px 12px !important;
+    gap: 8px !important;
+    font-size: 0.75rem !important;
+  }
+
+  /* Departure Boarding Pass Cards (Prevent Clutter on 320px - 480px) */
+  .departures-section {
+    padding: 0 12px !important;
+    margin: 32px auto !important;
+  }
+
+  .departure-pass-card {
+    padding: 14px 12px !important;
+    border-radius: 12px !important;
+    gap: 12px !important;
+  }
+
+  .card-header-strip {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 8px !important;
+  }
+
+  .plateBadge {
+    align-items: flex-start !important;
+  }
+
+  .timeline-box {
+    padding: 12px 10px !important;
+    border-radius: 10px !important;
+  }
+
+  /* Stacking the origin and destination timeline on compact screens for 100% readability */
+  .timeline-row {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+
+  .timeline-stop.timeline-origin,
+  .timeline-stop.timeline-dest {
+    align-items: flex-start !important;
+    text-align: left !important;
+    flex: none !important;
+    width: 100% !important;
+  }
+
+  .transit-center {
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    width: 100% !important;
+    padding: 6px 0 !important;
+    border-top: 1px dashed rgba(174, 183, 132, 0.3) !important;
+    border-bottom: 1px dashed rgba(174, 183, 132, 0.3) !important;
+    flex: none !important;
+  }
+
+  .transit-line-wrapper {
+    display: none !important;
+  }
+
+  .cityTitle {
+    font-size: 1.05rem !important;
+  }
+
+  .departureHour {
+    font-size: 1.15rem !important;
+  }
+
+  .terminalSubtitle {
+    font-size: 0.7rem !important;
+  }
+
+  .perks-row {
+    gap: 4px !important;
+  }
+
+  .perkChip {
+    font-size: 0.7rem !important;
+    padding: 4px 7px !important;
+  }
+
+  .card-footer {
+    padding-top: 10px !important;
+    gap: 10px !important;
+  }
+
+  .price-container {
+    width: 100% !important;
+  }
+
+  .price-number {
+    font-size: 1.35rem !important;
+  }
+
+  .card-action-buttons {
+    flex-direction: column !important;
+    width: 100% !important;
+    gap: 8px !important;
+  }
+
+  .card-action-buttons .btn {
+    width: 100% !important;
+    min-height: 48px !important;
+    font-size: 0.95rem !important;
+  }
+
+  /* Customer Dashboard */
+  .customer-dashboard-container {
+    padding: 16px 12px 36px 12px !important;
+    gap: 20px !important;
+  }
+
+  .customer-welcome-banner {
+    padding: 16px 14px !important;
+    border-radius: 12px !important;
+  }
+
+  .customer-welcome-title {
+    font-size: 1.55rem !important;
+  }
+
+  .customer-welcome-subtitle {
+    font-size: 0.88rem !important;
+  }
+
+  .customer-meta-row {
+    flex-direction: column !important;
+    gap: 12px !important;
+    padding-top: 14px !important;
+  }
+
+  .customer-stats-grid {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  .customer-spotlight-card {
+    padding: 16px 12px !important;
+    border-radius: 12px !important;
+  }
+
+  .customer-spotlight-route {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
+  }
+
+  .customer-spotlight-details {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  /* Admin & Driver Cockpit */
+  .admin-content {
+    padding: 12px !important;
+  }
+
+  .form-row, [style*="gridTemplateColumns: '1fr 1fr'"] {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  .driver-meta-box {
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+  }
+
+  .driver-cockpit-control-card {
+    padding: 16px 12px !important;
+  }
+
+  .driver-cockpit-control-card .btn-lg {
+    height: 56px !important;
+    font-size: 1.15rem !important;
+  }
+
+  /* Modal Form on compact phones */
+  .modal-card {
+    padding: 14px 12px !important;
+    max-height: 94vh !important;
+  }
+}
+
+/* ==========================================================================
+   CASCADE BREAKPOINTS: ULTRA-MICRO PHONES (< 360px, e.g. iPhone SE 1st Gen)
+   ========================================================================== */
+@media (max-width: 360px) {
+  .hero-title {
+    font-size: 1.7rem !important;
+  }
+
+  .hero-pill, .announcement-label {
+    font-size: 0.68rem !important;
+  }
+
+  .tile-city {
+    font-size: 0.95rem !important;
+  }
+
+  .corridor-tile-card {
+    padding: 10px !important;
+  }
+
+  .fleet-selector-pill {
+    padding: 6px 10px !important;
+    font-size: 0.72rem !important;
+  }
+
+  .deck-chip {
+    font-size: 0.68rem !important;
+    padding: 2px 6px !important;
+  }
+
+  .btn {
+    padding: 8px 14px !important;
+    font-size: 0.88rem !important;
   }
 }
