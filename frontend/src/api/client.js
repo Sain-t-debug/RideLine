@@ -1,7 +1,7 @@
 /**
  * Axios API Client Configuration
- * Sets credentials for httpOnly cookies and includes X-Requested-With header
- * on state-changing requests to satisfy backend CSRF validation.
+ * Sets credentials for httpOnly cookies and attaches Authorization Bearer header
+ * as dual fallback for cross-site browser cookie restrictions.
  */
 
 import axios from 'axios';
@@ -23,6 +23,18 @@ const api = axios.create({
     'X-Requested-With': 'XMLHttpRequest'
   }
 });
+
+// Request interceptor: attach Bearer token if stored locally
+api.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('accessToken');
+    if (token && !config.headers.Authorization) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
 
 // Interceptor to automatically handle token refreshing on 401 responses
 let isRefreshing = false;
@@ -47,16 +59,30 @@ api.interceptors.response.use(
     // Avoid infinite loops on auth endpoints
     if (
       error.response?.status === 401 &&
+      originalRequest &&
       !originalRequest._retry &&
-      !originalRequest.url.includes('/auth/login') &&
-      !originalRequest.url.includes('/auth/register') &&
-      !originalRequest.url.includes('/auth/refresh')
+      !originalRequest.url?.includes('/auth/login') &&
+      !originalRequest.url?.includes('/auth/register') &&
+      !originalRequest.url?.includes('/auth/refresh')
     ) {
+      const hasStoredToken =
+        !!localStorage.getItem('accessToken') || !!localStorage.getItem('refreshToken');
+
+      // If /auth/me fails on initial load with no token, user is simply a visitor
+      if (originalRequest.url?.includes('/auth/me') && !hasStoredToken) {
+        return Promise.reject(error);
+      }
+
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
           failedQueue.push({ resolve, reject });
         })
-          .then(() => api(originalRequest))
+          .then((token) => {
+            if (token) {
+              originalRequest.headers.Authorization = `Bearer ${token}`;
+            }
+            return api(originalRequest);
+          })
           .catch((err) => Promise.reject(err));
       }
 
@@ -64,11 +90,35 @@ api.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        await api.post('/auth/refresh');
-        processQueue(null);
+        const storedRefreshToken = localStorage.getItem('refreshToken');
+        const refreshRes = await api.post('/auth/refresh', {
+          refreshToken: storedRefreshToken || undefined
+        });
+
+        const newAccessToken = refreshRes.data?.accessToken;
+        if (newAccessToken) {
+          localStorage.setItem('accessToken', newAccessToken);
+          api.defaults.headers.common['Authorization'] = `Bearer ${newAccessToken}`;
+          originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+        }
+
+        processQueue(null, newAccessToken);
         return api(originalRequest);
       } catch (refreshErr) {
         processQueue(refreshErr, null);
+
+        // Clear invalid tokens from local storage
+        localStorage.removeItem('accessToken');
+        localStorage.removeItem('refreshToken');
+
+        // Provide a friendly user-facing error message instead of raw server message
+        if (refreshErr.response?.data) {
+          refreshErr.response.data.message = 'Your session has expired. Please sign in again.';
+        }
+
+        // Notify AuthContext and route components
+        window.dispatchEvent(new CustomEvent('auth:session-expired'));
+
         return Promise.reject(refreshErr);
       } finally {
         isRefreshing = false;

@@ -20,7 +20,7 @@ const generateRefreshToken = (userId) => {
 };
 
 const isProduction = process.env.NODE_ENV === 'production';
-const isCrossSite = process.env.COOKIE_CROSS_SITE === 'true';
+const isCrossSite = process.env.COOKIE_CROSS_SITE === 'true' || isProduction;
 
 const getAccessCookieOptions = () => ({
   httpOnly: true,
@@ -36,9 +36,16 @@ const getRefreshCookieOptions = () => ({
   maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
 });
 
+const getClearCookieOptions = () => ({
+  httpOnly: true,
+  secure: isProduction || isCrossSite,
+  sameSite: isCrossSite ? 'none' : 'strict'
+});
+
 module.exports = {
   generateAccessToken,
   generateRefreshToken,
   getAccessCookieOptions,
-  getRefreshCookieOptions
+  getRefreshCookieOptions,
+  getClearCookieOptions
 };

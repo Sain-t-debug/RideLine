@@ -10,11 +10,11 @@ const User = require('../models/User');
 const protect = async (req, res, next) => {
   let token = null;
 
-  // Read accessToken from httpOnly cookies first, or Authorization Bearer header as secondary fallback
-  if (req.cookies && req.cookies.accessToken) {
-    token = req.cookies.accessToken;
-  } else if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
+  // Read accessToken from Authorization Bearer header first, or httpOnly cookies as secondary fallback
+  if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
     token = req.headers.authorization.split(' ')[1];
+  } else if (req.cookies && req.cookies.accessToken) {
+    token = req.cookies.accessToken;
   }
 
   if (!token) {

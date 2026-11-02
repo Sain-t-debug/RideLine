@@ -9,7 +9,8 @@ const {
   generateAccessToken,
   generateRefreshToken,
   getAccessCookieOptions,
-  getRefreshCookieOptions
+  getRefreshCookieOptions,
+  getClearCookieOptions
 } = require('../utils/jwt');
 
 // POST /api/auth/register
@@ -44,6 +45,8 @@ const register = async (req, res, next) => {
     res.status(201).json({
       success: true,
       message: 'Registration successful.',
+      accessToken,
+      refreshToken,
       user: {
         _id: user._id,
         name: user.name,
@@ -113,6 +116,8 @@ const login = async (req, res, next) => {
     res.json({
       success: true,
       message: 'Logged in successfully.',
+      accessToken,
+      refreshToken,
       user: {
         _id: user._id,
         name: user.name,
@@ -128,12 +133,7 @@ const login = async (req, res, next) => {
 
 // POST /api/auth/logout
 const logout = async (req, res) => {
-  const isProd = process.env.NODE_ENV === 'production';
-  const clearOptions = {
-    httpOnly: true,
-    secure: isProd,
-    sameSite: 'strict'
-  };
+  const clearOptions = getClearCookieOptions();
 
   res.clearCookie('accessToken', clearOptions);
   res.clearCookie('refreshToken', clearOptions);
@@ -147,7 +147,7 @@ const logout = async (req, res) => {
 // POST /api/auth/refresh
 const refresh = async (req, res, next) => {
   try {
-    const refreshToken = req.cookies?.refreshToken;
+    const refreshToken = req.cookies?.refreshToken || req.body?.refreshToken;
 
     if (!refreshToken) {
       return res.status(401).json({
@@ -178,7 +178,8 @@ const refresh = async (req, res, next) => {
 
     res.json({
       success: true,
-      message: 'Access token renewed.'
+      message: 'Access token renewed.',
+      accessToken: newAccessToken
     });
   } catch (error) {
     return res.status(401).json({

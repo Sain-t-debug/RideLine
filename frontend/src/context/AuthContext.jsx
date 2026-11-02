@@ -1,6 +1,7 @@
 /**
  * Authentication Context
  * Manages global user state, session check on initial load, login, registration, and logout.
+ * Supports dual session storage (httpOnly cookies + Bearer token fallback for cross-domain).
  */
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
@@ -13,7 +14,7 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Check if existing session cookie is valid on initial load
+  // Check if existing session cookie or token is valid on initial load
   const checkAuth = async () => {
     try {
       setLoading(true);
@@ -25,6 +26,8 @@ export const AuthProvider = ({ children }) => {
       }
     } catch (err) {
       setUser(null);
+      localStorage.removeItem('accessToken');
+      localStorage.removeItem('refreshToken');
     } finally {
       setLoading(false);
     }
@@ -32,6 +35,13 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     checkAuth();
+
+    const handleSessionExpired = () => {
+      setUser(null);
+    };
+
+    window.addEventListener('auth:session-expired', handleSessionExpired);
+    return () => window.removeEventListener('auth:session-expired', handleSessionExpired);
   }, []);
 
   const login = async (email, password) => {
@@ -39,6 +49,12 @@ export const AuthProvider = ({ children }) => {
     try {
       const res = await api.post('/auth/login', { email, password });
       if (res.data?.success && res.data?.user) {
+        if (res.data.accessToken) {
+          localStorage.setItem('accessToken', res.data.accessToken);
+        }
+        if (res.data.refreshToken) {
+          localStorage.setItem('refreshToken', res.data.refreshToken);
+        }
         setUser(res.data.user);
         return res.data.user;
       }
@@ -54,6 +70,12 @@ export const AuthProvider = ({ children }) => {
     try {
       const res = await api.post('/auth/register', { name, email, phone, password });
       if (res.data?.success && res.data?.user) {
+        if (res.data.accessToken) {
+          localStorage.setItem('accessToken', res.data.accessToken);
+        }
+        if (res.data.refreshToken) {
+          localStorage.setItem('refreshToken', res.data.refreshToken);
+        }
         setUser(res.data.user);
         return res.data.user;
       }
@@ -70,6 +92,8 @@ export const AuthProvider = ({ children }) => {
     } catch (err) {
       console.warn('Logout error ignored:', err.message);
     } finally {
+      localStorage.removeItem('accessToken');
+      localStorage.removeItem('refreshToken');
       setUser(null);
     }
   };
