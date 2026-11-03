@@ -24,12 +24,16 @@ const api = axios.create({
   }
 });
 
-// Request interceptor: attach Bearer token if stored locally
+// Request interceptor: attach per-tab Bearer token from sessionStorage
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('accessToken');
-    if (token && !config.headers.Authorization) {
+    const token = sessionStorage.getItem('accessToken');
+    if (token) {
       config.headers.Authorization = `Bearer ${token}`;
+      config.headers['X-Auth-Tab'] = 'active';
+    } else {
+      delete config.headers.Authorization;
+      config.headers['X-Auth-Tab'] = 'none';
     }
     return config;
   },
@@ -66,7 +70,7 @@ api.interceptors.response.use(
       !originalRequest.url?.includes('/auth/refresh')
     ) {
       const hasStoredToken =
-        !!localStorage.getItem('accessToken') || !!localStorage.getItem('refreshToken');
+        !!sessionStorage.getItem('accessToken') || !!sessionStorage.getItem('refreshToken');
 
       // If /auth/me fails on initial load with no token, user is simply a visitor
       if (originalRequest.url?.includes('/auth/me') && !hasStoredToken) {
@@ -80,6 +84,7 @@ api.interceptors.response.use(
           .then((token) => {
             if (token) {
               originalRequest.headers.Authorization = `Bearer ${token}`;
+              originalRequest.headers['X-Auth-Tab'] = 'active';
             }
             return api(originalRequest);
           })
@@ -90,16 +95,16 @@ api.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        const storedRefreshToken = localStorage.getItem('refreshToken');
+        const storedRefreshToken = sessionStorage.getItem('refreshToken');
         const refreshRes = await api.post('/auth/refresh', {
           refreshToken: storedRefreshToken || undefined
         });
 
         const newAccessToken = refreshRes.data?.accessToken;
         if (newAccessToken) {
-          localStorage.setItem('accessToken', newAccessToken);
-          api.defaults.headers.common['Authorization'] = `Bearer ${newAccessToken}`;
+          sessionStorage.setItem('accessToken', newAccessToken);
           originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+          originalRequest.headers['X-Auth-Tab'] = 'active';
         }
 
         processQueue(null, newAccessToken);
@@ -107,9 +112,10 @@ api.interceptors.response.use(
       } catch (refreshErr) {
         processQueue(refreshErr, null);
 
-        // Clear invalid tokens from local storage
-        localStorage.removeItem('accessToken');
-        localStorage.removeItem('refreshToken');
+        // Clear invalid tokens from this tab's session storage
+        sessionStorage.removeItem('accessToken');
+        sessionStorage.removeItem('refreshToken');
+        sessionStorage.removeItem('user');
 
         // Provide a friendly user-facing error message instead of raw server message
         if (refreshErr.response?.data) {

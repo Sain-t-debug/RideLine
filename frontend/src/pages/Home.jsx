@@ -118,7 +118,7 @@ const Home = () => {
         setJourneys(res.data.data || []);
       }
     } catch (err) {
-      setError('Could not load journeys. Please ensure the backend is connected.');
+      setError('Could not load journeys. something went wrong. Please try again later.');
     } finally {
       setLoading(false);
     }

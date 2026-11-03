@@ -10,9 +10,12 @@ const User = require('../models/User');
 const protect = async (req, res, next) => {
   let token = null;
 
-  // Read accessToken from Authorization Bearer header first, or httpOnly cookies as secondary fallback
+  // Read accessToken from Authorization Bearer header first
   if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
     token = req.headers.authorization.split(' ')[1];
+  } else if (req.headers['x-auth-tab'] === 'none') {
+    // Client explicitly indicates this browser tab has no active session — do not fall back to shared cookies
+    token = null;
   } else if (req.cookies && req.cookies.accessToken) {
     token = req.cookies.accessToken;
   }

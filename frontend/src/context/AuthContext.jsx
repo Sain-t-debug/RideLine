@@ -1,7 +1,8 @@
 /**
- * Authentication Context
- * Manages global user state, session check on initial load, login, registration, and logout.
- * Supports dual session storage (httpOnly cookies + Bearer token fallback for cross-domain).
+ * Authentication Context — Per-Tab Isolated Sessions
+ * Manages user authentication state independently per browser tab using sessionStorage.
+ * Allows multiple different users (Admin, Driver, Customer, Guest) to be logged in
+ * simultaneously across separate tabs in the same browser without cross-tab session syncing.
  */
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
@@ -10,24 +11,56 @@ import api from '../api/client';
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  // Initialize user from this tab's sessionStorage (immediate load without flicker on page refresh)
+  const [user, setUser] = useState(() => {
+    try {
+      // Clean up any legacy shared localStorage tokens from previous builds
+      localStorage.removeItem('accessToken');
+      localStorage.removeItem('refreshToken');
+      localStorage.removeItem('user');
+
+      const cachedUser = sessionStorage.getItem('user');
+      return cachedUser ? JSON.parse(cachedUser) : null;
+    } catch (e) {
+      return null;
+    }
+  });
+
+  const [loading, setLoading] = useState(() => {
+    // If this tab has a stored token, start in loading state to verify with backend
+    return !!sessionStorage.getItem('accessToken');
+  });
+
   const [error, setError] = useState(null);
 
-  // Check if existing session cookie or token is valid on initial load
+  // Check if this specific tab has an active token, and verify it with /auth/me
   const checkAuth = async () => {
+    const tabToken = sessionStorage.getItem('accessToken');
+
+    // If this tab has no token, it is an independent guest tab — do NOT inherit cookies from other tabs
+    if (!tabToken) {
+      setUser(null);
+      setLoading(false);
+      return;
+    }
+
     try {
       setLoading(true);
       const res = await api.get('/auth/me');
       if (res.data?.success && res.data?.user) {
         setUser(res.data.user);
+        sessionStorage.setItem('user', JSON.stringify(res.data.user));
       } else {
         setUser(null);
+        sessionStorage.removeItem('accessToken');
+        sessionStorage.removeItem('refreshToken');
+        sessionStorage.removeItem('user');
       }
     } catch (err) {
       setUser(null);
-      localStorage.removeItem('accessToken');
-      localStorage.removeItem('refreshToken');
+      sessionStorage.removeItem('accessToken');
+      sessionStorage.removeItem('refreshToken');
+      sessionStorage.removeItem('user');
     } finally {
       setLoading(false);
     }
@@ -38,6 +71,9 @@ export const AuthProvider = ({ children }) => {
 
     const handleSessionExpired = () => {
       setUser(null);
+      sessionStorage.removeItem('accessToken');
+      sessionStorage.removeItem('refreshToken');
+      sessionStorage.removeItem('user');
     };
 
     window.addEventListener('auth:session-expired', handleSessionExpired);
@@ -50,11 +86,12 @@ export const AuthProvider = ({ children }) => {
       const res = await api.post('/auth/login', { email, password });
       if (res.data?.success && res.data?.user) {
         if (res.data.accessToken) {
-          localStorage.setItem('accessToken', res.data.accessToken);
+          sessionStorage.setItem('accessToken', res.data.accessToken);
         }
         if (res.data.refreshToken) {
-          localStorage.setItem('refreshToken', res.data.refreshToken);
+          sessionStorage.setItem('refreshToken', res.data.refreshToken);
         }
+        sessionStorage.setItem('user', JSON.stringify(res.data.user));
         setUser(res.data.user);
         return res.data.user;
       }
@@ -71,11 +108,12 @@ export const AuthProvider = ({ children }) => {
       const res = await api.post('/auth/register', { name, email, phone, password });
       if (res.data?.success && res.data?.user) {
         if (res.data.accessToken) {
-          localStorage.setItem('accessToken', res.data.accessToken);
+          sessionStorage.setItem('accessToken', res.data.accessToken);
         }
         if (res.data.refreshToken) {
-          localStorage.setItem('refreshToken', res.data.refreshToken);
+          sessionStorage.setItem('refreshToken', res.data.refreshToken);
         }
+        sessionStorage.setItem('user', JSON.stringify(res.data.user));
         setUser(res.data.user);
         return res.data.user;
       }
@@ -92,8 +130,10 @@ export const AuthProvider = ({ children }) => {
     } catch (err) {
       console.warn('Logout error ignored:', err.message);
     } finally {
-      localStorage.removeItem('accessToken');
-      localStorage.removeItem('refreshToken');
+      // Clear session strictly for this specific tab
+      sessionStorage.removeItem('accessToken');
+      sessionStorage.removeItem('refreshToken');
+      sessionStorage.removeItem('user');
       setUser(null);
     }
   };

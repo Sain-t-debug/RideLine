@@ -9,7 +9,7 @@ const rateLimit = require('express-rate-limit');
 // Global rate limiter: 100 requests per 15 minutes per IP
 const globalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 100,
+  max: 400,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
@@ -21,7 +21,7 @@ const globalLimiter = rateLimit({
 // Auth limiter for login and registration: 5 requests per 15 minutes per IP (50 in development for local testing)
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: process.env.NODE_ENV === 'development' ? 50 : 5,
+  max: process.env.NODE_ENV === 'development' ? 120 : 12,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
@@ -33,7 +33,7 @@ const authLimiter = rateLimit({
 // Booking creation limiter: 10 requests per hour per user (keyGenerator uses user ID if logged in, fallback to IP)
 const bookingLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
-  max: 10,
+  max: 18,
   keyGenerator: (req) => {
     return req.user ? req.user._id.toString() : req.ip;
   },
